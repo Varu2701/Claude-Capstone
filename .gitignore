@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+
+/user-story/
+/node_modules/
+/coverage/
+*.log
+
+/.sdlc/pending-doc-sync.txt
+/.sdlc/archive/
+.claude/settings.local.json
