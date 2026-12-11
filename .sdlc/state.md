@@ -1,7 +1,7 @@
 # SDLC State
 Story: Develop a Simple To-Do Application (Jira EPMCDMETST-77147)
 Slug: simple-todo-app   Branch: feature/simple-todo-app
-Current stage: 3 Design review   Status: IN_PROGRESS
+Current stage: 4 Impl. planning   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -9,7 +9,8 @@ Current stage: 3 Design review   Status: IN_PROGRESS
 | 0 Preflight | APPROVED | 2026-12-11 | see git log |
 | 1 Requirements | APPROVED | 2026-12-11 | see git log |
 | 2 Architecture | APPROVED | 2026-12-11 | see git log |
-| 3 Design review | IN_PROGRESS | - | - |
+| 3 Design review | APPROVED | 2026-12-11 | see git log |
+| 4 Impl. planning | IN_PROGRESS | - | - |
 
 ## Retry counters
 | Stage unit | Attempts used (max 2) | Status | Last failure reason |
@@ -17,15 +18,25 @@ Current stage: 3 Design review   Status: IN_PROGRESS
 | 0 Preflight | 1 | SUCCEEDED | - |
 | 1 Requirements | 1 | SUCCEEDED | - |
 | 2 Architecture | 1 | SUCCEEDED | - |
+| 3 Design review | 1 | SUCCEEDED | - |
 
 ## Decisions (human answers)
 - [1] Q1-3 platform/persistence/users -> Browser SPA + localStorage, single user, no auth
 - [1] Q4-7 task rules -> accept defaults (trim, 1-255, duplicates allowed, inline edit Save/Cancel, immediate delete)
 - [1] Q8-10 presentation -> accept defaults (creation order, checkbox+strikethrough+ARIA, WCAG 2.1 AA, latest 2 browsers, 1000 tasks <100ms, listed out-of-scope items)
 
+- [3] DR-6 -> view ignores empty submit in same event-loop turn as a successful add
+- [3] DR-7 -> add polite status announcements (new text constants)
+- [3] DR-8/DR-10 -> pinned jsdom as the only dev dependency; axe/Safari/cross-browser stay manual checklist; no runtime deps
+- [3] DR-9 -> small stdlib scripts/serve.js (npm start) plus file:// fallback message
+- [3] DR-23 -> suppress empty submit for ~500 ms after a successful add (injected clock); replaces "same event-loop turn" wording (FR-17); add manual real-double-click checklist step
+- [3] DR-26 -> status message ids are SM1-SM5 (as in requirements v3), not S1-S5
+
 ## Assumptions accepted
 - [1] Requirements A1-A10 accepted at G1 (E1-E5 wording, FR-14 backup, FR-13 in-memory fallback, completed tasks editable)
+- [3] Requirements v5 A11-A14 accepted at G3 (SM1-SM5/F1 wording, announcement rules, 500 ms window semantics, unchanged-title Save no-op); engines node >=20 to be checked at implementation; Low DR-32 carried forward
 
 ## Docs-sync log
 - [1] stage-scope pass 1: fixed traceability gap; NFR range and E5 revised by requirements-analyst; pass 2: 3 fixes, 0 unresolved
 - [2] stage-scope: traceability Architecture column filled; 0 blocking, 3 minor observations (tasks.js for FR-10/FR-2 in §12; §10 omits README/.gitignore; .env.example)
+- [3] stage-scope final: traceability v5; remaining Low drift: design-review DR-31 status + header version, architecture header cites requirements v4 (now v5), messages.js "Frozen constants" cell (DR-32b), FR-17 whitespace-only scenario (DR-32a)

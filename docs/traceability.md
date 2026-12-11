@@ -1,58 +1,76 @@
 # Traceability Matrix
 
-Based on: docs/requirements.md (Version 2), docs/architecture.md (Version 1)   Version: 3   Status: Draft
+Based on: docs/requirements.md (Version 5), docs/architecture.md (Version 4), docs/design-review.md (Version 3, Rounds 1-3)   Version: 5   Status: Draft
 
-Later stages extend the Plan task, Code and Test columns. Architecture component names come from docs/architecture.md section 12 (source paths are in section 10). A cell reads `Not Found` until the downstream artifact exists.
+Later stages extend the Plan task, Code and Test columns. Architecture component names come from docs/architecture.md section 12 (source paths are in section 10). A cell reads `Not Found` until the downstream artifact exists. The Design findings column lists the design-review findings (`DR-n`, docs/design-review.md) that changed or constrain that row; DR-1 to DR-31 are Resolved (DR-1 to DR-30 folded into architecture v4, architecture section 13; DR-31 fixed by requirements v5). DR-32 is Low and open (section 3).
 
 ## 1. Story item to requirements
 | Source item (user-story/_extracted.md) | Requirements |
 |----------------------------------------|--------------|
-| S1 Add new tasks with a title | FR-1, FR-2, FR-3, FR-4, FR-6 |
-| S2 View all added tasks | FR-5, FR-6, FR-7 |
-| S3 Mark tasks as completed | FR-8, FR-6 |
-| S4 Edit existing tasks | FR-10, FR-11, FR-2, FR-6 |
-| S5 Delete tasks | FR-12, FR-6 |
+| S1 Add new tasks with a title | FR-1, FR-2, FR-3, FR-4, FR-6, FR-15, FR-17 |
+| S2 View all added tasks | FR-5, FR-6, FR-7, FR-16 |
+| S3 Mark tasks as completed | FR-8, FR-6, FR-15 |
+| S4 Edit existing tasks | FR-10, FR-11, FR-2, FR-6, FR-15 |
+| S5 Delete tasks | FR-12, FR-6, FR-15 |
 | S6 Distinguish completed and pending | FR-9, NFR-6 |
 | Implied: storage failure, corrupt data | FR-13, FR-14, NFR-3, NFR-4 |
+| Implied: accessibility of status changes (WCAG 4.1.3) | FR-15, NFR-6, NFR-8 |
+| Implied: app must be served over HTTP to run | FR-16, NFR-10 |
+| Implied: double activation of Add Task (500 ms rule) | FR-1, FR-17 |
 | Implied: quality attributes | NFR-1 to NFR-12 |
 | Acceptance criteria / NFRs in story | Not Found (derived in requirements.md, assumption A1) |
 
-## 1a. Error texts and assumptions (docs/requirements.md sections 3 and 6)
-| ID | Meaning | Referenced by | Architecture component | Code / Test |
-|----|---------|---------------|------------------------|-------------|
-| E1 | Title required | FR-2, FR-10 | `messages.js` (text), `title.js` (raised); shown in `#add-error` and the per-row edit error | Not Found |
-| E2 | Title over 255 characters | FR-2, FR-10 | `messages.js`, `title.js`; same placement as E1 | Not Found |
-| E3 | Save failed | FR-8, FR-12, FR-13, FR-14 | `messages.js`, `todoController.js`; `#add-error`, per-row edit error, `#list-status` | Not Found |
-| E4 | Stored data unreadable | FR-14 | `messages.js`, `taskStore.js` (unreadable), `todoController.js` (mode `unreadable`); `#storage-status` | Not Found |
-| E5 | Storage unavailable at load (new in version 2) | FR-13, A9, A10 | `messages.js`, `taskStore.js` (unavailable), `main.js`, `todoController.js` (mode `memory`); `#storage-status` | Not Found |
-| A1-A10 | Assumptions awaiting product owner confirmation (OI-3) | A3 covers E1-E4, A9 covers E5, A10 covers in-memory fallback in FR-13 | A5 ids: `main.js`, `tasks.js`. A7 display follows stored state: `todoController.js` commit-after-save. A10: mode `memory`. Others have no component | Not Found |
+## 1a. Error texts, status messages, fallback and assumptions (docs/requirements.md sections 3 and 6)
+| ID | Meaning | Referenced by | Architecture component | Design findings | Code / Test |
+|----|---------|---------------|------------------------|-----------------|-------------|
+| E1 | `Task title is required.` | FR-2, FR-3, FR-10, FR-17 | `messages.js` (text), `title.js` (`reason: 'empty'`); shown in `#add-error` and the per-row edit error | DR-12, DR-23 | Not Found |
+| E2 | `Task title must be 255 characters or fewer.` | FR-2, FR-3, FR-10 | `messages.js` (`tooLongMessage(max)`), `title.js` (owns `MAX_TITLE_LENGTH`, `reason: 'tooLong'`); same placement as E1 | DR-12, DR-29, DR-32 (open) | Not Found |
+| E3 | `Unable to save the task. Please try again.` | FR-8, FR-12, FR-13, FR-14 | `messages.js`, `todoController.js`; `#add-error`, per-row edit error, `#list-status` | DR-3, DR-17, DR-18, DR-28 | Not Found |
+| E4 | `Saved tasks could not be read. Your stored data has not been changed.` | FR-14 | `messages.js`, `taskStore.js` (unreadable), `todoController.js` (mode `unreadable`); `#storage-status` | DR-5, DR-13, DR-18, DR-28 | Not Found |
+| E5 | `Storage is unavailable, so tasks cannot be saved in this browser.` | FR-13, A9, A10 | `messages.js`, `taskStore.js` (unavailable), `main.js`, `todoController.js` (mode `memory`); `#storage-status` | Not Found | Not Found |
+| SM1 | `Task added` | FR-15 | `messages.js`, `todoController.js` (announcement), `view.js` (`#status`), `index.html` | DR-7, DR-26 | Not Found |
+| SM2 | `Task updated` | FR-15 | same as SM1 | DR-7, DR-26 | Not Found |
+| SM3 | `Task marked completed` | FR-15 | same as SM1 | DR-7, DR-26 | Not Found |
+| SM4 | `Task marked pending` | FR-15 | same as SM1 | DR-7, DR-26 | Not Found |
+| SM5 | `Task deleted` | FR-15 | same as SM1 | DR-7, DR-26 | Not Found |
+| F1 | `This app must be opened through a web server. Run npm start.` | FR-16 | `index.html` (static paragraph), `messages.js`, `main.js` (hides it) | DR-9 | Not Found |
+| A1-A14 | Assumptions awaiting product owner confirmation (requirements OI-3; A13 already approved) | A3 covers E1-E4, A9 covers E5, A10 covers the in-memory fallback in FR-13, A11 covers SM1-SM5 and F1, A12 covers polite announcements, A13 covers the 500 ms window, A14 covers the unchanged-title Save (FR-10, FR-15) | A5 ids: `main.js`, `ids.js`, `tasks.js`. A7 display follows stored state: `todoController.js` commit-after-save. A10: mode `memory`. A13: `view.js` (`SUPPRESS_EMPTY_SUBMIT_MS`, injected `now`). A14: `todoController.js` (`saveEdit` closes edit without `save` or announcement). A11, A12: `messages.js`, `view.js`. Others have no component | DR-17 (A14), DR-23 (A13), DR-26 (A11) | Not Found |
 
 ## 2. Requirement to downstream artifacts
-| Requirement | Source item | Architecture component | Plan task(s) | Code file(s) | Test(s) | Status |
-|-------------|-------------|------------------------|--------------|--------------|---------|--------|
-| FR-1 | S1 | `view.js`, `todoController.js`, `tasks.js` | Not Found | Not Found | Not Found | Designed |
-| FR-2 | S1, S4 | `title.js`, `messages.js` | Not Found | Not Found | Not Found | Designed |
-| FR-3 | S1 | `title.js`, `todoController.js`, `view.js`, `messages.js` | Not Found | Not Found | Not Found | Designed |
-| FR-4 | S1 | `tasks.js`, `main.js` (id source), `todoController.js` | Not Found | Not Found | Not Found | Designed |
-| FR-5 | S2 | `tasks.js` (array order), `view.js` | Not Found | Not Found | Not Found | Designed |
-| FR-6 | S1-S5 | `taskStore.js`, `todoController.js` | Not Found | Not Found | Not Found | Designed |
-| FR-7 | S2 | `taskStore.js`, `todoController.js`, `view.js` | Not Found | Not Found | Not Found | Designed |
-| FR-8 | S3 | `tasks.js`, `todoController.js`, `view.js` | Not Found | Not Found | Not Found | Designed |
-| FR-9 | S6 | `view.js`, `styles.css` | Not Found | Not Found | Not Found | Designed |
-| FR-10 | S4 | `title.js`, `todoController.js`, `view.js` | Not Found | Not Found | Not Found | Designed |
-| FR-11 | S4 | `tasks.js`, `todoController.js` | Not Found | Not Found | Not Found | Designed |
-| FR-12 | S5 | `tasks.js`, `todoController.js`, `view.js` | Not Found | Not Found | Not Found | Designed |
-| FR-13 | Implied (uses E3, E5; assumptions A7, A10) | `taskStore.js`, `todoController.js` (modes), `main.js`, `messages.js` | Not Found | Not Found | Not Found | Designed |
-| FR-14 | Implied | `taskStore.js`, `todoController.js`, `messages.js` | Not Found | Not Found | Not Found | Designed |
-| NFR-1 | Implied | `view.js`, `security.test.js` | Not Found | Not Found | Not Found | Designed |
-| NFR-2 | Implied | `index.html` (CSP), all modules (no network APIs), `security.test.js` | Not Found | Not Found | Not Found | Designed |
-| NFR-3 | Implied | `taskStore.js`, `todoController.js` (commit after save) | Not Found | Not Found | Not Found | Designed |
-| NFR-4 | Implied | `taskStore.js`, architecture section 6 schema | Not Found | Not Found | Not Found | Designed |
-| NFR-5 | Implied | `view.js` (fragment, delegation), `tests/manual/perf.html` | Not Found | Not Found | Not Found | Designed |
-| NFR-6 | S6 | `view.js`, `index.html`, `styles.css` | Not Found | Not Found | Not Found | Designed |
-| NFR-7 | Implied | `view.js`, `styles.css` | Not Found | Not Found | Not Found | Designed |
-| NFR-8 | Implied | `view.js`, `index.html` (alert regions), `todoController.js` (message placement) | Not Found | Not Found | Not Found | Designed |
-| NFR-9 | Implied | `index.html`, `main.js` (standard APIs only, id fallback) | Not Found | Not Found | Not Found | Designed |
-| NFR-10 | Implied | `package.json` (no dependencies), project structure, `main.js` | Not Found | Not Found | Not Found | Designed |
-| NFR-11 | Implied | `tests/` with injected fakes; all modules use dependency injection | Not Found | Not Found | Not Found | Designed |
-| NFR-12 | Implied | `title.js`, `taskStore.js` (load schema check) | Not Found | Not Found | Not Found | Designed |
+| Requirement | Source item | Architecture component | Design findings | Plan task(s) | Code file(s) | Test(s) | Status |
+|-------------|-------------|------------------------|-----------------|--------------|--------------|---------|--------|
+| FR-1 | S1 | `view.js` (add form, 500 ms empty-submit suppression), `todoController.js`, `tasks.js` | DR-3, DR-6, DR-23 | Not Found | Not Found | Not Found | Designed |
+| FR-2 | S1, S4 | `title.js`, `tasks.js`, `messages.js` | DR-12, DR-13, DR-15 | Not Found | Not Found | Not Found | Designed |
+| FR-3 | S1 | `title.js`, `todoController.js`, `view.js`, `messages.js` | DR-3, DR-18 | Not Found | Not Found | Not Found | Designed |
+| FR-4 | S1 | `tasks.js`, `ids.js`, `main.js` (id source wiring), `todoController.js` | DR-4, DR-14 | Not Found | Not Found | Not Found | Designed |
+| FR-5 | S2 | `tasks.js` (array order), `view.js` | DR-1 | Not Found | Not Found | Not Found | Designed |
+| FR-6 | S1-S5 | `taskStore.js`, `todoController.js` | DR-5, DR-21, DR-22 | Not Found | Not Found | Not Found | Designed |
+| FR-7 | S2 | `taskStore.js`, `todoController.js`, `view.js` | Not Found | Not Found | Not Found | Not Found | Designed |
+| FR-8 | S3 | `tasks.js`, `todoController.js`, `view.js` | DR-1, DR-3 | Not Found | Not Found | Not Found | Designed |
+| FR-9 | S6 | `view.js`, `styles.css`, `tests/manual/checklist.md` | DR-8 | Not Found | Not Found | Not Found | Designed |
+| FR-10 | S4 | `title.js`, `tasks.js`, `todoController.js` (unchanged title: close edit, no `save`, no SM2; A14), `view.js` | DR-2, DR-15, DR-17, DR-19 | Not Found | Not Found | Not Found | Designed |
+| FR-11 | S4 | `tasks.js`, `todoController.js` | DR-2 | Not Found | Not Found | Not Found | Designed |
+| FR-12 | S5 | `tasks.js`, `todoController.js`, `view.js` | DR-1, DR-2 | Not Found | Not Found | Not Found | Designed |
+| FR-13 | Implied (uses E3, E5; assumptions A7, A10) | `taskStore.js`, `todoController.js` (modes), `main.js`, `messages.js` | DR-3, DR-5, DR-20 | Not Found | Not Found | Not Found | Designed |
+| FR-14 | Implied | `taskStore.js`, `todoController.js`, `messages.js` | DR-5, DR-13, DR-20, DR-28 | Not Found | Not Found | Not Found | Designed |
+| FR-15 | S1, S3, S4, S5 | `messages.js` (SM1-SM5), `todoController.js` (announcement after success only), `view.js` (`#status` re-announce), `index.html` (polite `#status` at load); unchanged-title Save announces nothing (A14) | DR-7, DR-17, DR-26, DR-27 | Not Found | Not Found | Not Found | Designed |
+| FR-16 | S2, Implied | `index.html` (static F1 paragraph), `messages.js` (F1), `main.js` (hides F1), `scripts/serve.js`, `package.json` (`start` script) | DR-9, DR-24, DR-25, DR-27 | Not Found | Not Found | Not Found | Designed |
+| FR-17 | S1, Implied | `view.js` (`SUPPRESS_EMPTY_SUBMIT_MS`, `lastAddAt`, injected `now`), `title.js` (`reason: 'empty'`), `main.js` (clock wiring), `tests/helpers/fakeClock.js`, `tests/manual/checklist.md` | DR-6, DR-23, DR-27, DR-32 (open) | Not Found | Not Found | Not Found | Designed |
+| NFR-1 | Implied | `view.js`, `security.test.js` | DR-4 | Not Found | Not Found | Not Found | Designed |
+| NFR-2 | Implied | `index.html` (CSP), all modules (no network APIs), `scripts/serve.js` (local only), `security.test.js` | DR-11, DR-24, DR-25 | Not Found | Not Found | Not Found | Designed |
+| NFR-3 | Implied | `taskStore.js`, `todoController.js` (commit after save) | DR-5, DR-20, DR-28 | Not Found | Not Found | Not Found | Designed |
+| NFR-4 | Implied | `taskStore.js`, architecture section 6 schema | DR-22 | Not Found | Not Found | Not Found | Designed |
+| NFR-5 | Implied | `view.js` (fragment, delegation), `tests/manual/perf.html`, `tests/manual/perf.js`, `scripts/serve.js` (serves `tests/manual/`), `tests/manual/checklist.md` | DR-8, DR-24 | Not Found | Not Found | Not Found | Designed |
+| NFR-6 | S6 | `view.js`, `index.html`, `styles.css`, `messages.js` (SM1-SM5), `todoController.js` (announcement), `tests/manual/checklist.md` | DR-1, DR-7, DR-8 | Not Found | Not Found | Not Found | Designed |
+| NFR-7 | Implied | `view.js` (focus restoration, keyboard handling), `styles.css`, `tests/manual/checklist.md` | DR-1, DR-19 | Not Found | Not Found | Not Found | Designed |
+| NFR-8 | Implied | `view.js`, `index.html` (alert and status regions), `todoController.js` (message placement) | DR-18 | Not Found | Not Found | Not Found | Designed |
+| NFR-9 | Implied | `index.html`, `main.js`, `ids.js` (standard APIs only, id fallback), `tests/manual/checklist.md` | DR-8, DR-14 | Not Found | Not Found | Not Found | Designed |
+| NFR-10 | Implied | `package.json` (no dependencies, exactly one dev dependency `jsdom`, `engines`), `scripts/serve.js`, project structure, `main.js` | DR-8, DR-10, DR-27, DR-30 | Not Found | Not Found | Not Found | Designed |
+| NFR-11 | Implied | `tests/` with injected fakes (storage, clock) and jsdom; all modules use dependency injection | DR-10, DR-21 | Not Found | Not Found | Not Found | Designed |
+| NFR-12 | Implied | `title.js`, `ids.js`, `taskStore.js` (load schema check) | DR-4, DR-13 | Not Found | Not Found | Not Found | Designed |
+
+## 3. Open design-review findings
+| ID | Severity | Status | Affects | Summary | Owner |
+|----|----------|--------|---------|---------|-------|
+| DR-31 | Low | Resolved | requirements section 3 | Stale "calls them S1-S5" clause removed in requirements v5. docs/design-review.md still lists it as Open | design-reviewer (update status) |
+| DR-32 | Low | Open | FR-17, `messages.js` | (a) FR-17 has no whitespace-only scenario and says "empty submit" (architecture: empty after trimming). (b) `messages.js` Outputs cell says "Frozen constants" but it also exports `tooLongMessage` | (a) requirements-analyst, (b) architect; non-blocking |
