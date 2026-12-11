@@ -2,3 +2,4 @@
 | Time | Stage unit | Attempt | Outcome | Failure class | Failure reason / error details | Retry result | Final status |
 |------|-----------|---------|---------|---------------|--------------------------------|--------------|--------------|
 | 2026-12-11 | 0 Preflight | 1 | PASS | - | - | - | SUCCEEDED |
+| 2026-12-11 | 1 Requirements | 1 | PASS | - | OPEN QUESTIONS round 1 relayed; written round 2; revision for docs-sync findings (not a failure) | - | SUCCEEDED |
