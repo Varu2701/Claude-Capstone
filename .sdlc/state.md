@@ -1,7 +1,7 @@
 # SDLC State
 Story: Develop a Simple To-Do Application (Jira EPMCDMETST-77147)
 Slug: simple-todo-app   Branch: feature/simple-todo-app
-Current stage: 4 Impl. planning   Status: IN_PROGRESS
+Current stage: 5 Implementation (group P0)   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -10,7 +10,8 @@ Current stage: 4 Impl. planning   Status: IN_PROGRESS
 | 1 Requirements | APPROVED | 2026-12-11 | see git log |
 | 2 Architecture | APPROVED | 2026-12-11 | see git log |
 | 3 Design review | APPROVED | 2026-12-11 | see git log |
-| 4 Impl. planning | IN_PROGRESS | - | - |
+| 4 Impl. planning | APPROVED | 2026-12-11 | see git log |
+| 5 Implementation | IN_PROGRESS (P0: T-01..T-06) | - | - |
 
 ## Retry counters
 | Stage unit | Attempts used (max 2) | Status | Last failure reason |
@@ -19,6 +20,7 @@ Current stage: 4 Impl. planning   Status: IN_PROGRESS
 | 1 Requirements | 1 | SUCCEEDED | - |
 | 2 Architecture | 1 | SUCCEEDED | - |
 | 3 Design review | 1 | SUCCEEDED | - |
+| 4 Impl. planning | 1 | SUCCEEDED | - |
 
 ## Decisions (human answers)
 - [1] Q1-3 platform/persistence/users -> Browser SPA + localStorage, single user, no auth
@@ -40,3 +42,4 @@ Current stage: 4 Impl. planning   Status: IN_PROGRESS
 - [1] stage-scope pass 1: fixed traceability gap; NFR range and E5 revised by requirements-analyst; pass 2: 3 fixes, 0 unresolved
 - [2] stage-scope: traceability Architecture column filled; 0 blocking, 3 minor observations (tasks.js for FR-10/FR-2 in §12; §10 omits README/.gitignore; .env.example)
 - [3] stage-scope final: traceability v5; remaining Low drift: design-review DR-31 status + header version, architecture header cites requirements v4 (now v5), messages.js "Frozen constants" cell (DR-32b), FR-17 whitespace-only scenario (DR-32a)
+- [4] stage-scope: traceability v6 (Plan column); 0 blocking; Low drift owned by others: architecture header cites req v4 and §10 omits 9 test files; design-review DR-31 status; DR-32 handled by T-04/T-14/T-22
