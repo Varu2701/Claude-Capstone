@@ -59,7 +59,7 @@ for (const elapsed of [500, 501, 1000]) {
   });
 }
 
-test('FR-17 whitespace-only submit (three spaces) at +499 ms is suppressed and at +500 ms shows E1', () => {
+test('FR-17 submit that is empty after trimming (three spaces) at +499 ms is suppressed and at +500 ms shows E1', () => {
   const calls = [];
   withFixture({ wrapController: spyOnAdd(calls) }, (f) => {
     f.submit('first');

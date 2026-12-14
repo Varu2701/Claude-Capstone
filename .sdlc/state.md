@@ -1,7 +1,7 @@
 # SDLC State
 Story: Develop a Simple To-Do Application (Jira EPMCDMETST-77147)
 Slug: simple-todo-app   Branch: feature/simple-todo-app
-Current stage: 5 Implementation (group P4)   Status: IN_PROGRESS
+Current stage: 6 Code review   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -15,7 +15,8 @@ Current stage: 5 Implementation (group P4)   Status: IN_PROGRESS
 | 5 Implementation P1 (T-07..T-10) | APPROVED | 2026-12-14 | see git log |
 | 5 Implementation P2 (T-11..T-15) | APPROVED | 2026-12-14 | see git log |
 | 5 Implementation P3 (T-16..T-21) | APPROVED | 2026-12-14 | see git log |
-| 5 Implementation P4 (T-22..T-23) | IN_PROGRESS | - | - |
+| 5 Implementation P4 (T-22..T-23) | APPROVED | 2026-12-14 | see git log |
+| 6 Code review | IN_PROGRESS | - | - |
 
 ## Retry counters
 | Stage unit | Attempts used (max 2) | Status | Last failure reason |
@@ -29,6 +30,7 @@ Current stage: 5 Implementation (group P4)   Status: IN_PROGRESS
 | 5 P1 (T-07..T-10) | 1 | SUCCEEDED | - |
 | 5 P2 (T-11..T-15) | 1 | SUCCEEDED | - |
 | 5 P3 (T-16..T-21) | 1 | SUCCEEDED | - |
+| 5 P4 (T-22..T-23) | 1 | SUCCEEDED | - |
 
 ## Decisions (human answers)
 - [1] Q1-3 platform/persistence/users -> Browser SPA + localStorage, single user, no auth
@@ -58,3 +60,5 @@ Current stage: 5 Implementation (group P4)   Status: IN_PROGRESS
 - [5-P2] G5 approved; accessible names (implementer-chosen) not explicitly confirmed: carry to T-21 accessibility pass, flag again at G5-P3
 - [5-P3] stage-scope: traceability v10; coverage 23 automated, 5 automated+manual not run, 1 manual-only (NFR-5), 0 uncovered; drift D-17..D-26 (serve.js behaviours, perf page, viewFixture, secret scan breadth); npm audit never run
 - [5-P3] G5 approved; human confirmed accessible names acceptable (Complete:/Edit:/Delete:/Edit title: <title>, Completed/Pending); implementer agent set to model: sonnet (cost control, human decision)
+- [5-P4] G5 approved (2026-12-14); implementer.md model: sonnet committed with this group
+- [5-P4] stage-scope: traceability v11; npm audit 0 vulnerabilities (orchestrator-verified 2026-12-14); upstream drift consolidated by owner (architect revision D-1,4-7,9-15,17-20,24,DR-32b; requirements DR-32a; design-reviewer DR-31)

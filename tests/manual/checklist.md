@@ -56,7 +56,7 @@ Start the app with `npm start` and open `http://127.0.0.1:8080/` (set `PORT` to 
 |------|-----------|----------------|
 | 4.1 | Type a valid title. With a real mouse, double-click Add Task. | Exactly one task is created; no E1 is shown. |
 | 4.2 | Repeat 4.1 with a screen reader running. | SM1 is announced once; E1 is not announced. |
-| 4.3 | Wait one second, then click Add Task with the input empty. | E1 `Task title is required.` is shown (the empty click after one second is not suppressed). |
+| 4.3 | Wait one second, then click Add Task with the input empty after trimming (nothing typed, or only spaces). | E1 `Task title is required.` is shown (an empty-after-trimming submit 500 ms or later after a successful add is not suppressed). |
 
 | Browser | Version | Date | Result |
 |---------|---------|------|--------|
