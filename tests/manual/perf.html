@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To-Do render timing (NFR-5)</title>
+  <link rel="stylesheet" href="../../styles.css">
+</head>
+<body>
+  <main>
+    <h1>Render timing for 1,000 tasks</h1>
+    <p>Dev-only measurement page. It uses an in-memory store and never touches localStorage.</p>
+    <button type="button" id="run-button">Run</button>
+    <p id="result" role="status">Not run</p>
+    <form id="add-form" novalidate>
+      <label for="title-input">Task title</label>
+      <input type="text" id="title-input" name="title" autocomplete="off">
+      <button type="submit">Add Task</button>
+    </form>
+    <p id="add-error" class="error" role="alert"></p>
+    <p id="storage-status" class="error" role="alert"></p>
+    <ul id="task-list"></ul>
+    <p id="list-status" class="error" role="alert"></p>
+    <div id="status" class="visually-hidden" role="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="perf.js"></script>
+</body>
+</html>

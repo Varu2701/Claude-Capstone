@@ -1,0 +1,106 @@
+body {
+  font-family: system-ui, sans-serif;
+  color: #1a1a1a;
+  background: #ffffff;
+  margin: 0;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+[hidden] {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+#title-input {
+  flex: 1 1 12rem;
+}
+
+input[type="text"],
+button {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #595959;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1a1a1a;
+}
+
+button {
+  cursor: pointer;
+}
+
+.error {
+  color: #9b0017;
+  margin: 0.25rem 0;
+}
+
+.error:empty {
+  display: none;
+}
+
+#task-list {
+  list-style: none;
+  padding: 0;
+}
+
+#task-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #c4c4c4;
+}
+
+.task-title {
+  flex: 1 1 8rem;
+  overflow-wrap: anywhere;
+}
+
+.task-title.completed {
+  text-decoration: line-through;
+  color: #595959;
+}
+
+:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+
+  .task-title.completed {
+    text-decoration: line-through;
+  }
+
+  input[type="text"],
+  button {
+    border-color: ButtonText;
+  }
+}

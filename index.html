@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To-Do</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>To-Do</h1>
+    <p id="file-fallback">This app must be opened through a web server. Run npm start.</p>
+    <form id="add-form" novalidate>
+      <label for="title-input">Task title</label>
+      <input type="text" id="title-input" name="title" autocomplete="off" aria-describedby="add-error storage-status">
+      <button type="submit">Add Task</button>
+    </form>
+    <p id="add-error" class="error" role="alert"></p>
+    <p id="storage-status" class="error" role="alert"></p>
+    <ul id="task-list"></ul>
+    <p id="list-status" class="error" role="alert"></p>
+    <div id="status" class="visually-hidden" role="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
