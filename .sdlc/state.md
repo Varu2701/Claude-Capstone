@@ -1,7 +1,7 @@
 # SDLC State
 Story: Develop a Simple To-Do Application (Jira EPMCDMETST-77147)
 Slug: simple-todo-app   Branch: feature/simple-todo-app
-Current stage: 5 Implementation (group P1)   Status: IN_PROGRESS
+Current stage: 5 Implementation (group P2)   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -12,7 +12,8 @@ Current stage: 5 Implementation (group P1)   Status: IN_PROGRESS
 | 3 Design review | APPROVED | 2026-12-11 | see git log |
 | 4 Impl. planning | APPROVED | 2026-12-11 | see git log |
 | 5 Implementation P0 (T-01..T-06) | APPROVED | 2026-12-14 | see git log |
-| 5 Implementation P1 (T-07..T-10) | IN_PROGRESS | - | - |
+| 5 Implementation P1 (T-07..T-10) | APPROVED | 2026-12-14 | see git log |
+| 5 Implementation P2 (T-11..T-15) | IN_PROGRESS | - | - |
 
 ## Retry counters
 | Stage unit | Attempts used (max 2) | Status | Last failure reason |
@@ -23,6 +24,7 @@ Current stage: 5 Implementation (group P1)   Status: IN_PROGRESS
 | 3 Design review | 1 | SUCCEEDED | - |
 | 4 Impl. planning | 1 | SUCCEEDED | - |
 | 5 P0 (T-01..T-06) | 1 | SUCCEEDED (validated by orchestrator) | agent died on API 401; npm audit not run (network) |
+| 5 P1 (T-07..T-10) | 1 | SUCCEEDED | - |
 
 ## Decisions (human answers)
 - [1] Q1-3 platform/persistence/users -> Browser SPA + localStorage, single user, no auth
@@ -46,3 +48,5 @@ Current stage: 5 Implementation (group P1)   Status: IN_PROGRESS
 - [3] stage-scope final: traceability v5; remaining Low drift: design-review DR-31 status + header version, architecture header cites requirements v4 (now v5), messages.js "Frozen constants" cell (DR-32b), FR-17 whitespace-only scenario (DR-32a)
 - [4] stage-scope: traceability v6 (Plan column); 0 blocking; Low drift owned by others: architecture header cites req v4 and §10 omits 9 test files; design-review DR-31 status; DR-32 handled by T-04/T-14/T-22
 - [5-P0] stage-scope: traceability v7; drift D-1 engines range (architecture/design-review say >=20, package.json has jsdom-required range), D-2 plan text, D-3 npm audit not run
+- [5-P1] stage-scope: traceability v8; drift D-4..D-7 (controller contract: getSnapshot, announcement reset rule, unknown-id behaviour, edit.error persistence) owned by architect
+- [5-P1] G5 approved; edit.error persistence (deviation 4) not explicitly answered: proceeding with implemented behaviour, view must not assume typing clears edit.error; revisit at review if the human objects
