@@ -1,7 +1,7 @@
 # SDLC State
 Story: Develop a Simple To-Do Application (Jira EPMCDMETST-77147)
 Slug: simple-todo-app   Branch: feature/simple-todo-app
-Current stage: 8 Pull request (Phase A, draft)   Status: IN_PROGRESS
+Current stage: 8 Pull request (Phase B, publish)   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -18,7 +18,7 @@ Current stage: 8 Pull request (Phase A, draft)   Status: IN_PROGRESS
 | 5 Implementation P4 (T-22..T-23) | APPROVED | 2026-12-14 | see git log |
 | 6 Code review | APPROVED | 2026-12-14 | see git log |
 | 7 Verify | APPROVED (human accepted manual residual) | 2026-12-14 | see git log |
-| 8 Pull request | IN_PROGRESS (Phase A) | - | - |
+| 8 Pull request | APPROVED (G8, 2026-12-14); Phase B publishing | 2026-12-14 | see git log |
 
 ## Retry counters
 | Stage unit | Attempts used (max 2) | Status | Last failure reason |
@@ -72,3 +72,4 @@ Current stage: 8 Pull request (Phase A, draft)   Status: IN_PROGRESS
 - [7] stage-scope: traceability v14 (section 8 Verification); 263 tests pass; verdict BLOCKED (automated PASS); F-1 README rewrite (final-scope), F-3 CHANGELOG (pr-creator), F-5 doc statuses Draft (orchestrator after gates), F-6 D-1/D-23, F-7 .error:empty (optional), F-8 PORT fallback; code-review.md wording "uncommitted" stale (code-reviewer)
 - [7] G7 approved by human (2026-12-14) with verdict BLOCKED (automated PASS): manual browser steps NFR-5/6/7/9, FR-9/15/16/17, IME 3.7 NOT run; accepted as residual and must be listed in PR Known Limitations; checklist results stay Not Found
 - [8] final-scope: README rewritten for the app; traceability v15; doc statuses flipped to Approved by orchestrator; OPEN semantic conflict: .claude/rules/security.md says provide .env.example, plan/architecture (section 10) decided none because app reads no secrets (PORT optional, no .env loader) - human decision requested at G8; remaining upstream drift D-1, D-17, D-27, D-28, DR-31, DR-32 and code-review "uncommitted" wording carried as known limitations
+- [8] G8 approved by human (2026-12-14): commit draft, push feature/simple-todo-app, open PR against main (no merge). .env.example decision: NOT added (app reads no secrets, PORT optional, nothing loads .env); documented human-approved exception to security.md, recorded in PR Known Limitations item 4
