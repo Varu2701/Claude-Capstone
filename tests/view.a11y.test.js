@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createViewFixture } from './helpers/viewFixture.js';
+import { withViewFixture } from './helpers/viewFixture.js';
 import { MESSAGES } from '../src/messages.js';
 
 const CONTROL_SELECTOR = 'input, button, select, textarea, a[href]';
@@ -19,15 +19,6 @@ function accessibleName(document, control) {
   return control.tagName === 'BUTTON' ? control.textContent.trim() : '';
 }
 
-function withFixture(run, options) {
-  const fixture = createViewFixture(options);
-  try {
-    run(fixture);
-  } finally {
-    fixture.cleanup();
-  }
-}
-
 function startEdit(fixture, text) {
   fixture.roleOf(fixture.rows()[0], 'edit').click();
   const input = fixture.roleOf(fixture.rows()[0], 'editInput');
@@ -37,7 +28,7 @@ function startEdit(fixture, text) {
 }
 
 test('NFR-6 NFR-7 every interactive control has a non-empty accessible name (list and edit modes)', () => {
-  withFixture((fixture) => {
+  withViewFixture({}, (fixture) => {
     fixture.submit('Buy milk');
     fixture.submit('Walk dog');
     const checkNames = () => {
@@ -54,7 +45,7 @@ test('NFR-6 NFR-7 every interactive control has a non-empty accessible name (lis
 });
 
 test('NFR-6 accessible names of the row controls and hidden state text (pending for human confirmation)', () => {
-  withFixture((fixture) => {
+  withViewFixture({}, (fixture) => {
     fixture.submit('Buy milk');
     const row = fixture.rows()[0];
     assert.equal(fixture.roleOf(row, 'checkbox').getAttribute('aria-label'), 'Complete: Buy milk');
@@ -69,7 +60,7 @@ test('NFR-6 accessible names of the row controls and hidden state text (pending 
 });
 
 test('NFR-8 aria-describedby of every input points to existing alert regions', () => {
-  withFixture((fixture) => {
+  withViewFixture({}, (fixture) => {
     fixture.submit('Buy milk');
     startEdit(fixture, 'Buy oat milk');
     const inputs = Array.from(fixture.document.querySelectorAll('input[type="text"]'));
@@ -89,7 +80,7 @@ test('NFR-8 aria-describedby of every input points to existing alert regions', (
 });
 
 test('NFR-8 FR-3 aria-invalid is set on a rejected add input and removed after a successful add', () => {
-  withFixture((fixture) => {
+  withViewFixture({}, (fixture) => {
     const input = fixture.byId('title-input');
     fixture.submit('   ');
     assert.equal(input.getAttribute('aria-invalid'), 'true');
@@ -100,7 +91,7 @@ test('NFR-8 FR-3 aria-invalid is set on a rejected add input and removed after a
 });
 
 test('NFR-8 FR-10 aria-invalid is set on a rejected edit input and absent after a valid save', () => {
-  withFixture((fixture) => {
+  withViewFixture({}, (fixture) => {
     fixture.submit('Buy milk');
     startEdit(fixture, '   ');
     fixture.roleOf(fixture.rows()[0], 'save').click();
@@ -116,7 +107,7 @@ test('NFR-8 FR-10 aria-invalid is set on a rejected edit input and absent after 
 });
 
 test('NFR-6 error regions are role=alert and the status region is polite and never assertive', () => {
-  withFixture((fixture) => {
+  withViewFixture({}, (fixture) => {
     for (const id of ['add-error', 'storage-status', 'list-status']) {
       assert.equal(fixture.byId(id).getAttribute('role'), 'alert', id);
     }
@@ -132,7 +123,7 @@ test('NFR-6 error regions are role=alert and the status region is polite and nev
 });
 
 test('NFR-7 no element has a tabindex greater than 0', () => {
-  withFixture((fixture) => {
+  withViewFixture({}, (fixture) => {
     fixture.submit('Buy milk');
     startEdit(fixture, 'x');
     const positive = Array.from(fixture.document.querySelectorAll('[tabindex]')).filter(
@@ -143,7 +134,7 @@ test('NFR-7 no element has a tabindex greater than 0', () => {
 });
 
 test('FR-15 NFR-6 status text never contains the task title', () => {
-  withFixture((fixture) => {
+  withViewFixture({}, (fixture) => {
     const title = 'Secret-looking title 42';
     const seen = [];
     const record = () => seen.push(fixture.byId('status').textContent);

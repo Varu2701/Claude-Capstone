@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { createStaticServer, resolveRequestPath } from '../scripts/serve.js';
+import { createServer } from 'node:net';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { createStaticServer, describeServerError, resolveRequestPath } from '../scripts/serve.js';
+
+const SERVE_SCRIPT = fileURLToPath(new URL('../scripts/serve.js', import.meta.url));
 
 const NOT_FOUND_PATHS = [
   '/..', '/../', '/..\\', '/%2e%2e', '/%2e%2e/package.json', '/src/../package.json', '/src/%2e%2e/package.json',
@@ -102,4 +107,37 @@ test('NFR-10 HEAD returns headers without a body and other methods return 405', 
       await response.arrayBuffer();
     }
   });
+});
+
+test('NFR-10 describeServerError gives one stack-free line for a busy port and for any other error', () => {
+  const busy = describeServerError({ code: 'EADDRINUSE', stack: 'at secret/path' }, 8080);
+  assert.equal(busy, 'Port 8080 is unavailable. Set PORT to another value.');
+  assert.equal(describeServerError({ code: 'EACCES' }, 80), 'Port 80 is unavailable. Set PORT to another value.');
+  for (const error of [new Error('boom'), undefined, null, 'text']) {
+    const message = describeServerError(error, 8080);
+    assert.equal(message, 'The server could not start on port 8080. Set PORT to another value.');
+    assert.equal(message.includes('\n'), false);
+  }
+});
+
+function runServeScript(port) {
+  return new Promise((resolve) => {
+    execFile(process.execPath, [SERVE_SCRIPT], { env: { ...process.env, PORT: String(port) }, timeout: 10_000 }, (error, stdout, stderr) =>
+      resolve({ code: error ? error.code : 0, stdout, stderr }),
+    );
+  });
+}
+
+test('NFR-10 a busy port prints one clear line, no stack trace, and exits with code 1', async () => {
+  const blocker = createServer();
+  await new Promise((resolve) => blocker.listen(0, '127.0.0.1', resolve));
+  try {
+    const { port } = blocker.address();
+    const result = await runServeScript(port);
+    assert.equal(result.code, 1);
+    assert.equal(result.stderr, `Port ${port} is unavailable. Set PORT to another value.\n`);
+    assert.equal(result.stdout, '');
+  } finally {
+    await new Promise((resolve) => blocker.close(resolve));
+  }
 });

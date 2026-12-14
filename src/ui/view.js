@@ -4,6 +4,7 @@ export const SUPPRESS_EMPTY_SUBMIT_MS = 500;
 const ADD_INPUT_TARGET = Object.freeze({ taskId: null, role: 'addInput' });
 const EDIT_INPUT_ROLE = 'editInput';
 const EDIT_ERROR_ID = 'edit-error';
+const IME_PROCESSING_KEY_CODE = 229;
 const COMPLETED_TEXT = 'Completed';
 const PENDING_TEXT = 'Pending';
 
@@ -207,7 +208,8 @@ export function createView({ document, root, controller, now, defer = (task) => 
     if (id === null || event.target.dataset.role !== EDIT_INPUT_ROLE) {
       return;
     }
-    if (event.key === 'Enter' && !event.isComposing) {
+    // Safari reports the Enter that confirms an IME composition with isComposing false and keyCode 229.
+    if (event.key === 'Enter' && !event.isComposing && event.keyCode !== IME_PROCESSING_KEY_CODE) {
       event.preventDefault();
       clickActions.save(id);
     } else if (event.key === 'Escape') {

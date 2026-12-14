@@ -119,9 +119,22 @@ function readPort(rawPort) {
   return Number.isInteger(port) && port > 0 && port <= MAX_PORT ? port : DEFAULT_PORT;
 }
 
+/** Returns the one-line, stack-free message for a server startup error. */
+export function describeServerError(error, port) {
+  if (error?.code === 'EADDRINUSE' || error?.code === 'EACCES') {
+    return `Port ${port} is unavailable. Set PORT to another value.`;
+  }
+  return `The server could not start on port ${port}. Set PORT to another value.`;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = readPort(process.env.PORT);
-  createStaticServer().listen(port, HOST, () => {
+  const server = createStaticServer();
+  server.on('error', (error) => {
+    console.error(describeServerError(error, port));
+    process.exitCode = 1;
+  });
+  server.listen(port, HOST, () => {
     console.log(`Serving on http://${HOST}:${port}/`);
   });
 }

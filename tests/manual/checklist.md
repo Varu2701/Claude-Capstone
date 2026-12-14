@@ -45,6 +45,7 @@ Start the app with `npm start` and open `http://127.0.0.1:8080/` (set `PORT` to 
 | 3.4 | Start an edit and press Escape. | The edit is cancelled; the original title is kept; focus returns to Edit. |
 | 3.5 | Tab to Delete and press Enter. | The task is removed; focus moves to the add input. |
 | 3.6 | Tab through the whole page forwards and backwards. | Focus is always visible; the tab order matches the visual order; there is no focus trap. |
+| 3.7 | In Safari (and one other browser), start an edit, type with an IME (for example Japanese or Chinese), and press Enter to confirm the composition. | The composition is confirmed and the edit is not saved; the edit input stays open. A second Enter, outside composition, saves. |
 
 | Browser | Version | Date | Result |
 |---------|---------|------|--------|

@@ -47,3 +47,13 @@ export function createViewFixture({ storageOptions, storage: customStorage, ids,
     },
   };
 }
+
+/** Runs `run` with a fresh view fixture and always cleans up the DOM, even when `run` throws. */
+export function withViewFixture(options, run) {
+  const fixture = createViewFixture(options);
+  try {
+    run(fixture);
+  } finally {
+    fixture.cleanup();
+  }
+}

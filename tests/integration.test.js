@@ -84,7 +84,7 @@ test('FR-13 failed edit save keeps edit open with E3 in the row and the stored v
   });
 });
 
-test('FR-13 storage unavailable at load shows E5, works in memory only and never writes', () => {
+test('FR-13 FR-15 storage unavailable at load shows E5, works in memory only, announces SM1 and never writes', () => {
   const storage = createFakeStorage();
   const getStorage = () => {
     throw new Error('SecurityError');
@@ -94,6 +94,8 @@ test('FR-13 storage unavailable at load shows E5, works in memory only and never
     assert.equal(ui.text('status'), '');
     ui.add('memory only');
     assert.deepEqual(ui.titles(), ['memory only']);
+    assert.equal(ui.text('status'), MESSAGES.SM1);
+    assert.equal(ui.text('storage-status'), MESSAGES.E5);
     assert.deepEqual(storage.calls, []);
   });
 });
@@ -111,6 +113,7 @@ for (const [label, raw] of Object.entries(UNREADABLE_VALUES)) {
       assert.equal(ui.text('storage-status'), MESSAGES.E4);
       assert.deepEqual(ui.titles(), []);
       assert.equal(storage.raw.get(TASKS_KEY), raw);
+      assert.equal(storage.calls.filter((call) => call.method !== 'getItem').length, 0);
       assert.equal(ui.text('status'), '');
       ui.add('Recovered');
       assert.equal(storage.raw.get(BACKUP_KEY), raw);
@@ -173,9 +176,13 @@ test('FR-6 NFR-11 Unicode and combining characters survive a reload round trip',
   });
 });
 
-test('FR-7 deleting all tasks then reloading shows an empty list with no error', () => {
+test('FR-7 empty storage and deleting all tasks then reloading show an empty list with no error', () => {
   const storage = createFakeStorage();
   runApp({ storage }, (ui) => {
+    assert.deepEqual(ui.titles(), []);
+    for (const id of ['storage-status', 'add-error', 'list-status']) {
+      assert.equal(ui.text(id), '');
+    }
     ui.add('one');
     ui.add('two');
     ui.remove();

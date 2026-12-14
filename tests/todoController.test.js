@@ -223,7 +223,11 @@ test('FR-13 E5: unavailable storage runs in memory with no save call and E5 stay
   const { controller, saveCalls } = setup({ storage: null });
   assert.equal(controller.getSnapshot().mode, 'memory');
   assert.equal(controller.getSnapshot().storageMessage, MESSAGES.E5);
-  controller.add('one');
+  const afterAdd = controller.add('one');
+  assert.equal(afterAdd.ok, true);
+  assert.deepEqual(afterAdd.snapshot.announcement, { seq: 1, text: MESSAGES.SM1 });
+  assert.equal(afterAdd.snapshot.storageMessage, MESSAGES.E5);
+  assert.equal(afterAdd.snapshot.mode, 'memory');
   controller.add('two');
   controller.toggle('id1');
   const afterRemove = controller.remove('id2');

@@ -12,3 +12,5 @@
 | 2026-12-14 | 5 P3 (T-16..T-21) | 1 | PASS | - | orchestrator re-ran npm test: 259 pass, 0 fail; resolveRequestPath spot-check OK; npm audit not run | - | SUCCEEDED |
 | 2026-12-14 | 5 P4 (T-22..T-23) | 1 | PASS | - | orchestrator re-ran npm test: 259 pass; npm audit: 0 vulnerabilities | - | SUCCEEDED |
 | 2026-12-14 | 6 Code review | 1 | PASS | - | Verdict: Approve with notes; 0 Blocker, 0 Major, 5 Minor, 6 Suggestion; only docs/code-review.md changed; orchestrator spot-checked CR-1/CR-3/CR-6 evidence | - | SUCCEEDED |
+| 2026-12-14 | 6 Remediation loop 1 (CR-1,2,3,4,6) | 1 | PASS | - | orchestrator re-ran npm test: 258 pass, 0 fail (259 baseline, 4 true duplicates removed, 3 tests added); npm audit 0 vulnerabilities; only allowed files changed | - | SUCCEEDED |
+| 2026-12-14 | 6 Re-review round 2 | 1 | PASS | - | Approve with notes; CR-1,2,3,4,6 Fixed; no new findings; only docs/code-review.md changed; docs-sync traceability v13 (258 tests) | - | SUCCEEDED |

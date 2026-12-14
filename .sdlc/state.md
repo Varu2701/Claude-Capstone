@@ -1,7 +1,7 @@
 # SDLC State
 Story: Develop a Simple To-Do Application (Jira EPMCDMETST-77147)
 Slug: simple-todo-app   Branch: feature/simple-todo-app
-Current stage: 6 Code review (remediation)   Status: IN_PROGRESS
+Current stage: 7 Verify   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -65,3 +65,4 @@ Current stage: 6 Code review (remediation)   Status: IN_PROGRESS
 - [6] stage-scope: traceability v12 (new section 7 Code review); D-21 corrected (in-memory success announces SM1), D-22 answered; 0 semantic conflicts with upstream; CR-10 file-name convention conflict (architecture camelCase vs skill kebab-case) for architect/skill owner; README rewrite pending final-scope
 - [5-P4] stage-scope: traceability v11; npm audit 0 vulnerabilities (orchestrator-verified 2026-12-14); upstream drift consolidated by owner (architect revision D-1,4-7,9-15,17-20,24,DR-32b; requirements DR-32a; design-reviewer DR-31)
 - [6] G6 approved (2026-12-14): human chose to fix CR-1, CR-2, CR-3, CR-4, CR-6 (guard + IME checklist step) before Stage 7; CR-5 (implementer model: sonnet, human decision) to be recorded in PR description; CR-7..CR-11 accepted as Open suggestions (PR Known Limitations)
+- [6] remediation round 1 + re-review round 2: CR-1,2,3,4,6 Fixed (258 tests, npm audit 0); traceability v13; new drift D-27 (impl-plan T-15 wording, implementer/planner) and D-28 (architecture lacks describeServerError and keyCode 229 guard, architect); README rewrite pending final-scope

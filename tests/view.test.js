@@ -1,19 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createViewFixture } from './helpers/viewFixture.js';
+import { withViewFixture } from './helpers/viewFixture.js';
 import { createFakeStorage } from './helpers/fakeStorage.js';
 import { MESSAGES, tooLongMessage } from '../src/messages.js';
 import { MAX_TITLE_LENGTH } from '../src/domain/title.js';
 import { TASKS_KEY } from '../src/storage/taskStore.js';
-
-function withFixture(options, run) {
-  const fixture = createViewFixture(options);
-  try {
-    run(fixture);
-  } finally {
-    fixture.cleanup();
-  }
-}
 
 function togglingStorage() {
   const inner = createFakeStorage();
@@ -37,7 +28,7 @@ function storedTitles(storage) {
 }
 
 test('NFR-1 markup in titles renders as text, never as elements', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('<img src=x onerror=alert(1)>');
     f.submit('<script>alert(1)</script>');
     assert.deepEqual(f.titles(), ['<img src=x onerror=alert(1)>', '<script>alert(1)</script>']);
@@ -49,7 +40,7 @@ test('NFR-1 markup in titles renders as text, never as elements', () => {
 });
 
 test('FR-5 FR-9 completed shows checked checkbox, strike class and Completed text; pending shows Pending', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('first');
     f.submit('second');
     f.roleOf(f.rows()[0], 'checkbox').click();
@@ -64,14 +55,14 @@ test('FR-5 FR-9 completed shows checked checkbox, strike class and Completed tex
 });
 
 test('FR-5 rows follow array order for 0, 1 and 1,000 tasks', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     assert.equal(f.rows().length, 0);
     f.submit('only');
     assert.deepEqual(f.titles(), ['only']);
   });
   const many = Array.from({ length: 1000 }, (_, index) => ({ id: `t${index}`, title: `task ${index}`, completed: false }));
   const initial = { [TASKS_KEY]: JSON.stringify({ version: 1, tasks: many }) };
-  withFixture({ storageOptions: { initial } }, (f) => {
+  withViewFixture({ storageOptions: { initial } }, (f) => {
     assert.equal(f.rows().length, 1000);
     assert.equal(f.titles()[0], 'task 0');
     assert.equal(f.titles()[999], 'task 999');
@@ -79,7 +70,7 @@ test('FR-5 rows follow array order for 0, 1 and 1,000 tasks', () => {
 });
 
 test('FR-9 Edit and Delete buttons carry the title in aria-label', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('Buy milk');
     const row = f.rows()[0];
     assert.equal(f.roleOf(row, 'delete').getAttribute('aria-label'), 'Delete: Buy milk');
@@ -88,7 +79,7 @@ test('FR-9 Edit and Delete buttons carry the title in aria-label', () => {
 });
 
 test('FR-3 E1 and E2 appear in #add-error, typed text is kept, aria-invalid is set then cleared', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('   ');
     assert.equal(f.byId('add-error').textContent, MESSAGES.E1);
     assert.equal(f.byId('title-input').value, '   ');
@@ -107,7 +98,7 @@ test('FR-3 E1 and E2 appear in #add-error, typed text is kept, aria-invalid is s
 
 test('FR-13 E3 on failed add keeps typed text and a retry succeeds', () => {
   const { storage, control } = togglingStorage();
-  withFixture({ storage }, (f) => {
+  withViewFixture({ storage }, (f) => {
     control.fail = true;
     f.submit('keep me');
     assert.equal(f.byId('add-error').textContent, MESSAGES.E3);
@@ -123,18 +114,18 @@ test('FR-13 E3 on failed add keeps typed text and a retry succeeds', () => {
 
 test('FR-13 FR-14 E4 and E5 appear in #storage-status', () => {
   const unreadable = { [TASKS_KEY]: '{not json' };
-  withFixture({ storageOptions: { initial: unreadable } }, (f) => {
+  withViewFixture({ storageOptions: { initial: unreadable } }, (f) => {
     assert.equal(f.byId('storage-status').textContent, MESSAGES.E4);
     assert.equal(f.rows().length, 0);
   });
-  withFixture({ storageOptions: { failOn: { method: 'getItem' } } }, (f) => {
+  withViewFixture({ storageOptions: { failOn: { method: 'getItem' } } }, (f) => {
     assert.equal(f.byId('storage-status').textContent, MESSAGES.E5);
   });
 });
 
 test('FR-8 FR-12 E3 for toggle and delete shows in #list-status and the checkbox reverts', () => {
   const { storage, control } = togglingStorage();
-  withFixture({ storage }, (f) => {
+  withViewFixture({ storage }, (f) => {
     f.submit('task');
     control.fail = true;
     const checkbox = f.roleOf(f.rows()[0], 'checkbox');
@@ -152,7 +143,7 @@ test('FR-8 FR-12 E3 for toggle and delete shows in #list-status and the checkbox
 });
 
 test('FR-15 SM1 to SM5 reach #status after defer, titles are never included', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('secret title');
     assert.equal(f.byId('status').textContent, '');
     f.flush();
@@ -171,7 +162,7 @@ test('FR-15 SM1 to SM5 reach #status after defer, titles are never included', ()
 });
 
 test('FR-15 identical consecutive texts are cleared then set again after defer', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('one');
     f.flush();
     assert.equal(f.byId('status').textContent, MESSAGES.SM1);
@@ -183,7 +174,7 @@ test('FR-15 identical consecutive texts are cleared then set again after defer',
 });
 
 test('FR-15 a render without a new announcement does not touch #status', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('one');
     f.flush();
     f.submit('   ');
@@ -192,7 +183,7 @@ test('FR-15 a render without a new announcement does not touch #status', () => {
 });
 
 test('FR-3 NFR-12 no maxlength on the add input and the view only writes through the controller', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     assert.equal(f.byId('title-input').hasAttribute('maxlength'), false);
     f.submit('x');
     assert.deepEqual(storedTitles(f.storage), ['x']);
@@ -224,7 +215,7 @@ function countingController(counts) {
 }
 
 test('FR-10 NFR-7 starting an edit swaps in a text input with Save and Cancel and focuses it', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('alpha');
     f.roleOf(f.rows()[0], 'edit').click();
     const input = f.roleOf(f.rows()[0], 'editInput');
@@ -238,7 +229,7 @@ test('FR-10 NFR-7 starting an edit swaps in a text input with Save and Cancel an
 
 test('FR-10 Enter on the edit input saves exactly once; Enter on Save or Cancel does not double-save', () => {
   const counts = {};
-  withFixture({ wrapController: countingController(counts) }, (f) => {
+  withViewFixture({ wrapController: countingController(counts) }, (f) => {
     f.submit('alpha');
     f.roleOf(f.rows()[0], 'edit').click();
     const input = f.roleOf(f.rows()[0], 'editInput');
@@ -256,7 +247,7 @@ test('FR-10 Enter on the edit input saves exactly once; Enter on Save or Cancel 
 
 test('FR-10 NFR-7 Enter while composing does not save', () => {
   const counts = {};
-  withFixture({ wrapController: countingController(counts) }, (f) => {
+  withViewFixture({ wrapController: countingController(counts) }, (f) => {
     f.submit('alpha');
     f.roleOf(f.rows()[0], 'edit').click();
     press(f, f.roleOf(f.rows()[0], 'editInput'), 'Enter', { isComposing: true });
@@ -265,8 +256,26 @@ test('FR-10 NFR-7 Enter while composing does not save', () => {
   });
 });
 
+test('FR-10 NFR-7 Enter with keyCode 229 (Safari IME confirmation) does not save, a normal Enter does', () => {
+  const counts = {};
+  withViewFixture({ wrapController: countingController(counts) }, (f) => {
+    f.submit('alpha');
+    f.roleOf(f.rows()[0], 'edit').click();
+    const input = f.roleOf(f.rows()[0], 'editInput');
+    type(f, input, 'beta');
+    press(f, input, 'Enter', { isComposing: false, keyCode: 229 });
+    assert.equal(counts.saveEdit ?? 0, 0);
+    assert.equal(f.roleOf(f.rows()[0], 'editInput'), input);
+    assert.equal(input.value, 'beta');
+    assert.equal(f.controller.getSnapshot().tasks[0].title, 'alpha');
+    press(f, input, 'Enter', { keyCode: 13 });
+    assert.equal(counts.saveEdit, 1);
+    assert.deepEqual(f.titles(), ['beta']);
+  });
+});
+
 test('FR-11 Escape cancels the edit with no announcement', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('alpha');
     f.flush();
     f.byId('status').textContent = '';
@@ -283,7 +292,7 @@ test('FR-11 Escape cancels the edit with no announcement', () => {
 
 test('NFR-7 focus returns to the same checkbox after a toggle and after a failed toggle', () => {
   const { storage, control } = togglingStorage();
-  withFixture({ storage }, (f) => {
+  withViewFixture({ storage }, (f) => {
     f.submit('one');
     f.submit('two');
     f.roleOf(f.rows()[1], 'checkbox').focus();
@@ -297,7 +306,7 @@ test('NFR-7 focus returns to the same checkbox after a toggle and after a failed
 });
 
 test('NFR-7 after Save and Cancel focus is on that row Edit button', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('one');
     f.submit('two');
     f.roleOf(f.rows()[1], 'edit').click();
@@ -311,7 +320,7 @@ test('NFR-7 after Save and Cancel focus is on that row Edit button', () => {
 });
 
 test('NFR-7 after Delete focus is on the add input and after Add it stays there', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.byId('title-input').focus();
     f.submit('one');
     assert.equal(f.document.activeElement, f.byId('title-input'));
@@ -322,7 +331,7 @@ test('NFR-7 after Delete focus is on the add input and after Add it stays there'
 });
 
 test('NFR-7 when the focused row is gone focus falls back to the add input', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('one');
     f.roleOf(f.rows()[0], 'checkbox').focus();
     f.controller.remove(f.rows()[0].dataset.id);
@@ -333,7 +342,7 @@ test('NFR-7 when the focused row is gone focus falls back to the add input', () 
 });
 
 test('FR-10 NFR-7 draft and caret survive a re-render triggered by another row toggle', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('one');
     f.submit('two');
     f.roleOf(f.rows()[0], 'edit').click();
@@ -350,7 +359,7 @@ test('FR-10 NFR-7 draft and caret survive a re-render triggered by another row t
 });
 
 test('NFR-12 an id such as a"]b does not break row lookup or focus restoration', () => {
-  withFixture({ ids: ['a"]b', 'plain'] }, (f) => {
+  withViewFixture({ ids: ['a"]b', 'plain'] }, (f) => {
     f.submit('odd');
     f.submit('normal');
     f.roleOf(f.rows()[0], 'checkbox').focus();
@@ -363,7 +372,7 @@ test('NFR-12 an id such as a"]b does not break row lookup or focus restoration',
 });
 
 test('FR-3 FR-10 E1 and E2 show beside the edit field, typed text kept, and persist while typing', () => {
-  withFixture({}, (f) => {
+  withViewFixture({}, (f) => {
     f.submit('alpha');
     f.roleOf(f.rows()[0], 'edit').click();
     const input = f.roleOf(f.rows()[0], 'editInput');
@@ -386,7 +395,7 @@ test('FR-3 FR-10 E1 and E2 show beside the edit field, typed text kept, and pers
 
 test('FR-13 E3 shows beside the edit field when the save fails, edit stays open with typed text', () => {
   const { storage, control } = togglingStorage();
-  withFixture({ storage }, (f) => {
+  withViewFixture({ storage }, (f) => {
     f.submit('alpha');
     f.roleOf(f.rows()[0], 'edit').click();
     type(f, f.roleOf(f.rows()[0], 'editInput'), 'beta');
