@@ -1,6 +1,6 @@
 # Requirements — Develop a Simple To-Do Application
 
-Based on: user-story/_extracted.md (Jira EPMCDMETST-77147)   Version: 5   Status: Draft
+Based on: user-story/_extracted.md (Jira EPMCDMETST-77147)   Version: 5   Status: Approved
 
 ## 1. User Story
 As a user, I want to create and manage my daily to-do tasks so that I can organize my activities and track my work efficiently.

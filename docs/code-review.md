@@ -1,6 +1,6 @@
 # Code Review — Develop a Simple To-Do Application (Jira EPMCDMETST-77147)
 
-Based on: docs/requirements.md (v5), docs/architecture.md (v4), docs/design-review.md (Rounds 1-3), docs/impl-plan.md (v1), docs/traceability.md (v11)   Version: 2   Status: In review
+Based on: docs/requirements.md (v5), docs/architecture.md (v4), docs/design-review.md (Rounds 1-3), docs/impl-plan.md (v1), docs/traceability.md (v11)   Version: 2   Status: Approved
 
 Scope: round 1 reviewed branch `feature/simple-todo-app`, `git diff main...HEAD` (45 files, 5,113 insertions; commits G5 P0 to P4, tasks T-01 to T-23). Round 2 reviewed the uncommitted working-tree fixes for CR-1, CR-2, CR-3, CR-4 and CR-6 (`git diff` of `scripts/serve.js`, `src/ui/view.js`, `tests/helpers/viewFixture.js`, `tests/integration.test.js`, `tests/main.test.js`, `tests/manual/checklist.md`, `tests/page.test.js`, `tests/security.test.js`, `tests/serve.test.js`, `tests/todoController.test.js`, `tests/view*.test.js`, plus the new `tests/helpers/csp.js`). Production files read in full in round 1: `src/messages.js`, `src/main.js`, `src/domain/{title,ids,tasks}.js`, `src/storage/taskStore.js`, `src/controller/todoController.js`, `src/ui/view.js` (re-read in full in round 2), `index.html`, `styles.css`, `scripts/serve.js`, `package.json`, `package-lock.json`, `.gitignore`. Tests read in full: all `tests/*.test.js`, `tests/helpers/*`, `tests/manual/{checklist.md,perf.html,perf.js}`.   Reviewer: code-reviewer (attempt 1 and attempt 2)
 

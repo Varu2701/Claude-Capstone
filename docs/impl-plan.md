@@ -1,6 +1,6 @@
 # Implementation Plan — Develop a Simple To-Do Application
 
-Based on: architecture.md v4, requirements.md v5   Version: 1   Status: Draft
+Based on: architecture.md v4, requirements.md v5   Version: 1   Status: Approved
 
 Notes on inputs:
 - `docs/architecture.md` v4 header cites requirements v4. Requirements v5 only changed wording (FR-10, FR-15 unchanged-title rule, SM naming, table fix), and architecture v4 already contains those rules. No conflict found.

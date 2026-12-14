@@ -1,6 +1,6 @@
 # Design Review — Develop a Simple To-Do Application
 
-Based on: docs/architecture.md (Version 4), docs/requirements.md (Version 4)   Version: 3   Status: Approved with conditions met (Round 3 verification; 2 Low findings open, non-blocking; the orchestrator flips the pipeline document status after the human gate)
+Based on: docs/architecture.md (Version 4), docs/requirements.md (Version 4)   Version: 3   Status: Approved
 
 Reviewed: docs/architecture.md v1 (Round 1), v2 (Round 2), v3 and v4 (Round 3 verification)   Reviewer: design-reviewer   Rounds: 1, 2, 3 (Round 3 is a verification check, not a full review round)
 

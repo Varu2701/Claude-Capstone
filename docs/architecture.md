@@ -1,6 +1,6 @@
 # Architecture — Develop a Simple To-Do Application
 
-Based on: docs/requirements.md v4   Version: 4   Status: Draft
+Based on: docs/requirements.md v4   Version: 4   Status: Approved
 
 ## 1. Context & Goals
 A browser-only single-page to-do app. Plain JavaScript ES modules, no build step, no runtime dependencies. Tasks persist in `localStorage`. The design keeps UI, business rules and storage in separate modules. Browser objects (`document`, `localStorage`, id source, clock) are injected at one composition root, so logic runs under `node:test` (view tests run on `jsdom`, the only dev dependency, NFR-10). A tiny stdlib static server (`scripts/serve.js`, `npm start`) lets users run the app, because module scripts do not load from `file://` (FR-16).

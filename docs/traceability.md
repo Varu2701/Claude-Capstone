@@ -1,6 +1,8 @@
 # Traceability Matrix
 
-Based on: docs/requirements.md (Version 5), docs/architecture.md (Version 4), docs/design-review.md (Version 3, Rounds 1-3), docs/impl-plan.md (Version 1), docs/code-review.md (Version 2, attempt 2), docs/verification-report.md (Version 1, attempt 1)   Version: 14   Status: Draft
+Based on: docs/requirements.md (Version 5), docs/architecture.md (Version 4), docs/design-review.md (Version 3, Rounds 1-3), docs/impl-plan.md (Version 1), docs/code-review.md (Version 2, attempt 2), docs/verification-report.md (Version 1, attempt 1)   Version: 15   Status: Approved
+
+Final-scope (docs-sync, 2026-12-14, Stage 8 preparation): `README.md` rewritten to describe the app (finding F-1 fixed); `.gitignore` verified unchanged; `.env.example` not created (conflict recorded in section 9.3); `npm test` re-run: 263 tests, 263 pass, 0 fail, 0 skipped. Section 9 holds the final-scope log, README spot-checks and the remaining drift by owner. `CHANGELOG.md` and `docs/pr-description.md` are pending (pr-creator).
 
 Stage 7 (verification, 2026-12-14, attempt 1): verdict BLOCKED on human-run browser steps; automated verification PASS (263 tests, 263 pass, 0 fail, 0 skipped; `npm audit` 0 vulnerabilities; no defects). Five gap-fill tests were added in `tests/verification.test.js`. No manual result exists: every result cell in `tests/manual/checklist.md` still reads `Not Found`. Section 8 records the verdict, the manual residual, the tests added and findings F-1 to F-8 with owners. This sync re-ran `npm test` (263 pass, 0 fail, 0 skipped).
 
@@ -109,7 +111,7 @@ Plan tasks come from docs/impl-plan.md (Version 1, section 7 and the task table,
 | D-14 | docs/architecture.md section 4 `index.html`: F1 "visible without JavaScript"; `main.js` "hides it" without a method | `main.js` sets the `hidden` attribute on `#file-fallback`; `styles.css` has `[hidden] { display: none; }` so the attribute wins over any display rule | architect (name the mechanism) |
 | D-15 | docs/architecture.md section 4 `main.js` and docs/impl-plan.md T-15 allow "a testable `start(env)` export or a window set-up helper" | `main.js` exports `start(env)` (`env`: `document`, `getStorage`, `crypto`, `dateNow`, `random`, `performanceNow`, `defer`) and auto-starts only when a global `window` exists; it returns `{controller, view}` | architect (record the `env` shape); no conflict |
 | D-16 | Not applicable | Checked and in sync with architecture sections 3 to 5, 7 to 10 and requirements v5: `index.html` CSP string exact and first child of `head`; no inline script, no `style=`, no `maxlength`, no external URL; F1 text static; `#status` is `role="status"` `aria-live="polite"` and visually hidden at load; `#add-error`, `#storage-status`, `#list-status` are `role="alert"`; module script `src/main.js`; `view.js` renders with `createElement` and `textContent` only; no trim or `255` in `view.js`; empty-submit check uses `validateTitle(...).reason === 'empty'` with `now() - lastAddAt < SUPPRESS_EMPTY_SUBMIT_MS` and `lastAddAt` set only after `outcome.ok`; focus rows found by iterating children and comparing `dataset.id`; one delegated listener each for `click`, `keydown`, `input`, `change`; Enter ignored while `isComposing`; `styles.css` has `:focus-visible`, `forced-colors` and `.task-title.completed` | none |
-| D-17 | docs/architecture.md section 4 (`scripts/serve.js`): optional `PORT` env var; no rule for an invalid value | `PORT` that is not an integer from 1 to 65535 falls back to 8080 without a message | architect (state the fallback; README at final-scope names `PORT` only) |
+| D-17 | docs/architecture.md section 4 (`scripts/serve.js`): optional `PORT` env var; no rule for an invalid value | `PORT` that is not an integer from 1 to 65535 falls back to 8080 without a message | architect (state the fallback; `README.md` v15 already documents it: invalid `PORT` falls back to 8080 without a message) |
 | D-18 | docs/architecture.md section 4 and DR-24: reject a decoded path containing a backslash, NUL, colon, `..`, or a drive or absolute form; `/` maps to `index.html`; query handling not stated | `serve.js` strips query and fragment before decoding; rejects `\\`, NUL and any `:` with 404; an empty segment (for example `//x` or a trailing `/` other than the root) or a `.` segment gives 404; a read failure gives 404 | architect (record query stripping and the empty or `.` segment rule) |
 | D-19 | docs/architecture.md section 5 failure flows: error responses carry no paths; no body format stated | Error bodies are `text/plain` status text (`Bad Request`, `Not Found`, `Method Not Allowed`, `Internal Server Error`) with `nosniff`; 405 adds `Allow: GET, HEAD`; the server starts only when the file is run directly (`createStaticServer` and `resolveRequestPath` are exported) | architect (record the body format and the run-directly rule); no requirement is affected |
 | D-20 | docs/architecture.md section 4 (`perf.html`): has no inline script and loads `perf.js` as a module; not part of the app | `tests/manual/perf.html` repeats the app form and region markup, carries a CSP meta and links `../../styles.css`; `perf.js` wires the Run button only when `window` exists. The CSP string is not stated for this page | architect (record that the page mirrors the app markup and CSP) |
@@ -148,12 +150,12 @@ Rows with a manual criterion that has no result (every result cell in `tests/man
 | human (project owner) | CR-5 | `model: sonnet` in `.claude/agents/implementer.md` is pipeline configuration outside T-01 to T-23. Already chosen by the human; record it in the PR description and keep it out of the feature commit message |
 | architect or skill owner | CR-7 (no action), CR-10 | CR-10: architecture section 10 uses camelCase file names while the `js-implementation` skill and `.claude/rules/code.md` default to kebab-case; align one of them at the next revision. No code change |
 | code-reviewer | Stale wording in docs/code-review.md | D-22 answered (see section 5 and CR-11). Stage 7 finding F-4: docs/code-review.md still says the round 2 fixes are in the "uncommitted working tree" (scope line, round 2 intro, line-number note, revision history row 2); they are committed. Reword to 'committed'. This file is already corrected |
-| docs-sync (final-scope) | F-1 | Rewrite `README.md` (section 6.4); keep `.gitignore` as is; `.env.example` stays absent |
+| docs-sync (final-scope) | F-1 | Done in v15: `README.md` rewritten (section 6.4, section 9.2); `.gitignore` kept as is; `.env.example` stays absent, with the rule conflict in section 9.3 for the human |
 | pr-creator | F-3, CR-5, open CR-7 to CR-11 | Create `CHANGELOG.md` (Keep a Changelog, `[Unreleased]`); list the manual residual (section 8.2) and open CR items as known limitations; record `model: sonnet` (CR-5) |
 | orchestrator | F-5 | Flip each pipeline document from `Draft` to `Approved` after the gates (`docs/traceability.md` is `Draft`; `docs/code-review.md` is `In review`) |
 
 ### 6.4 README must contain (final-scope, Stage 8)
-Current state (stage 6 and stage 7 checks; Stage 7 finding F-1): `README.md` still describes the SDLC starter (its headings are the starter's "Getting started", "Layout", "Pipeline" and "Differences from the Copilot version") and does not mention `npm start`, `PORT`, `npm test` or the jsdom pin. The rewrite is a final-scope task. CR-1 is fixed, so the README `PORT` text should also say what happens when the port is taken: one line `Port <n> is unavailable. Set PORT to another value.` and exit code 1 (the exact wording comes from `scripts/serve.js` `describeServerError`).
+Status in v15: done. `README.md` was rewritten at final-scope and now describes the app (it previously described the SDLC starter; Stage 7 finding F-1). The pipeline description survives as a short section, "How this was built". Section 9.2 lists what was checked against the code. The requirement list below is kept as the checklist the rewrite was written against. CR-1 is fixed, so the README `PORT` text also says what happens when the port is taken: one line `Port <n> is unavailable. Set PORT to another value.` and exit code 1 (the exact wording comes from `scripts/serve.js` `describeServerError`).
 
 Purpose; `npm install` (jsdom 31.2.0 pin and reason: dev-only test DOM); `npm start` (serves on 127.0.0.1, port 8080 by default); optional `PORT` env var (name only; an invalid value falls back to 8080); `npm test`; Node versions from `engines`; no `.env.example` (the app reads no secrets); project structure matching architecture section 10 plus `tests/helpers/viewFixture.js` and `tests/helpers/csp.js`; manual checklist `tests/manual/checklist.md` and `tests/manual/perf.html` (results not run); link to `docs/`. `.gitignore` already lists `.env` and `/node_modules/`. CHANGELOG belongs to `pr-creator`.
 
@@ -228,7 +230,7 @@ Verdict: Approve with notes (round 2). The reviewer's FR/NFR trace verdicts agre
 | CR-6: `src/ui/view.js` line 7 defines `IME_PROCESSING_KEY_CODE` and line 212 tests `event.key === 'Enter' && !event.isComposing && event.keyCode !== IME_PROCESSING_KEY_CODE`; test at `tests/view.test.js:259`; `tests/manual/checklist.md` step 3.7 (result table `Not Found`) | In sync |
 | CR-8 and CR-9: `rebuildTasks(document)` at `src/storage/taskStore.js` line 23; `closeEditUnchanged` at `src/controller/todoController.js` line 147 with one caller at line 165 | In sync |
 | Test count 258 and `npm audit` 0 vulnerabilities equal the reviewer run (`npm test`: 258 pass, 0 fail, 0 cancelled, 0 skipped) | In sync at the time of the review. The count is 263 after the Stage 7 tests (section 8.3) |
-| `Based on` line cites `docs/traceability.md` (v11); this file is now v14 | Informational: the review was written against v11. Not a conflict |
+| `Based on` line cites `docs/traceability.md` (v11); this file is now v15 | Informational: the review was written against v11. Not a conflict |
 | Wording "uncommitted working tree" in docs/code-review.md (scope line, round 2 intro, line-number note, revision history row 2) | Stale: the round 2 fixes are committed. Owner: code-reviewer (not edited here) |
 | Review hand-off to docs-sync (test count, CR status, D-21, `main.test.js` references) | Done in this version |
 
@@ -264,7 +266,7 @@ BLOCKED on human-run browser steps; automated verification PASS. `npm test` 263 
 ### 8.4 Findings F-1 to F-8 (docs/verification-report.md)
 | ID | Owner | Finding | Status in this version |
 |----|-------|---------|------------------------|
-| F-1 | docs-sync (final-scope) | `README.md` still describes the SDLC starter; it has no `npm install`, `npm start`, `PORT`, `npm test`, `engines` range, jsdom pin, project structure or busy-port message | Open. Section 6.4 lists the required content. Not rewritten in this stage-scope pass |
+| F-1 | docs-sync (final-scope) | `README.md` still describes the SDLC starter; it has no `npm install`, `npm start`, `PORT`, `npm test`, `engines` range, jsdom pin, project structure or busy-port message | Fixed in v15: `README.md` rewritten at final-scope (section 6.4 and section 9.2) |
 | F-2 | docs-sync | Test count 258 should be 263; the FR-17 row said no test asserts the rule through `start` | Fixed in this version (counts, section 2 Test(s) cells, FR-17 row) |
 | F-3 | pr-creator | `CHANGELOG.md` does not exist yet; `.env.example` is correctly absent | Open (Stage 8, pr-creator) |
 | F-4 | docs-sync | "Uncommitted working tree" wording about the round 2 fixes | Fixed in this file. Still stale in docs/code-review.md (owner code-reviewer, section 7.4) |
@@ -277,8 +279,54 @@ BLOCKED on human-run browser steps; automated verification PASS. `npm test` 263 
 | Check | Result |
 |-------|--------|
 | `npm test` 263 tests, 263 pass, 0 fail, 0 skipped; `tests/verification.test.js` has 5 `test(` declarations | In sync (re-run in this sync) |
-| Report metadata cites `docs/traceability.md` (Version 13); this file is now v14 | Informational: the report was written against v13. Not a conflict |
+| Report metadata cites `docs/traceability.md` (Version 13); this file is now v15 | Informational: the report was written against v13. Not a conflict |
 | Checklist steps cited in the report (1.1 to 1.4, 2.1 to 2.7, 3.1 to 3.7, 4.1 to 4.3, 5.1 to 5.3, 6.1 to 6.17) exist in `tests/manual/checklist.md` | In sync |
 | Requirement coverage counts: report 19 Pass, 8 Pass (automated) with manual not found, 2 manual only (NFR-5, NFR-9) = 29 | In sync with section 6.2, which splits 19, 9 and 1 (NFR-9 placement differs; see section 6.2) |
 | Report maps the 5 new tests to FR-5, FR-6, FR-9, FR-10, FR-11, FR-12, FR-13, FR-15, FR-17 and NFR-4 | In sync with the test file and section 2 |
 | Absolute local paths or secrets in the report | None (its check table names a search term only, not a path) |
+
+## 9. Final-scope sync (docs-sync, 2026-12-14, version 15)
+### 9.1 Log
+| Item | Result |
+|------|--------|
+| Scope | Full pass over `README.md`, `.gitignore`, `docs/*.md` and the code-level docs at HEAD `cfb3ce5` (tree clean at the start) |
+| `npm test` | 263 tests, 263 pass, 0 fail, 0 cancelled, 0 skipped (re-run in this sync, Node 26.13.1) |
+| FR/NFR IDs | FR-1 to FR-17 and NFR-1 to NFR-12 (29) appear in requirements, architecture, impl-plan and this file; no orphan or missing ID |
+| Fenced code blocks | Balanced in every `docs/*.md` file and in `README.md` |
+| Markdown links | `README.md` links to `docs/*.md`, `tests/manual/checklist.md`: all resolve. No markdown links in `docs/*.md` |
+| Backticked file paths in `docs/*.md` | All resolve except planned or illustrative names: `CHANGELOG.md` and `docs/pr-description.md` (pr-creator, pending); `perf.html` and `perf.js` (short names for `tests/manual/`); `constants.js`, `fakeDom.js`, `src/ui/focus.js`, `/src/missing.js`, `/Index.html` (examples or optional splits inside test or review text, not files) |
+| Document statuses | architecture, impl-plan, requirements, traceability, verification-report: `Draft`; code-review: `In review`; design-review: `Approved with conditions met`. Not changed (the orchestrator flips them, F-5) |
+| Absolute local paths and secrets in `README.md` and `docs/*.md` | None found. A git-ignored `.env` exists in the working tree; it was not read, not edited and not committed, and the app does not load it |
+| `.gitignore` | Verified (`git check-ignore`): `.env`, `.env.*`, `!.env.example`, `/user-story/`, `/node_modules/`, `/coverage/`, `*.log`, `/.sdlc/pending-doc-sync.txt`, `/.sdlc/archive/`, `.claude/settings.local.json`. No change needed |
+| `CHANGELOG.md`, `docs/pr-description.md` | Do not exist yet. Pending (pr-creator, Stage 8) |
+
+### 9.2 README spot-checks against the code (README.md rewritten in this version)
+| README claim | Checked against | Result |
+|--------------|-----------------|--------|
+| Node `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0`; scripts `test` and `start`; jsdom `31.2.0` the only dev dependency | `package.json`, `package-lock.json` (`node_modules/jsdom` 31.2.0) | In sync |
+| Default port 8080, binds `127.0.0.1`; invalid `PORT` falls back to 8080 silently; busy port prints `Port <n> is unavailable. Set PORT to another value.` and exits with code 1 | `scripts/serve.js` (`readPort`, `describeServerError`, `server.on('error')`), `tests/serve.test.js` | In sync |
+| `PORT` is the only environment variable the code reads | `grep process.env` over `src/`, `scripts/`, `tests/`: `scripts/serve.js` line 131 and a child-process test in `tests/serve.test.js` | In sync |
+| `file://` behaviour: static F1 paragraph in `index.html`; `src/main.js` hides it once it runs; real-browser check is manual step 6.16 (not run) | `index.html`, `src/main.js` (`hideFileFallback`), `tests/page.test.js`, `tests/main.test.js`, `tests/manual/checklist.md` | In sync |
+| Storage key `todoApp.tasks`, backup key `todoApp.tasks.backup`, `version` 1, entry validation, E1 to E5 texts | `src/storage/taskStore.js`, `src/messages.js`, `src/domain/title.js`, `src/domain/ids.js` | In sync |
+| E5 in-memory session; E4 leaves data unchanged and backs up before the first later write; backup failure gives E3 | `src/controller/todoController.js` (modes), `src/storage/taskStore.js` (`backupCurrentValue`) | In sync |
+| Enter saves and Escape cancels an edit; 500 ms empty-submit window | `src/ui/view.js` (`keydown` handler, `SUPPRESS_EMPTY_SUBMIT_MS`) | In sync |
+| CSP string; `textContent` rendering; server allow-list, GET and HEAD only, 405 otherwise, `nosniff` | `index.html`, `src/ui/view.js`, `scripts/serve.js` | In sync |
+| Project structure tree | `git ls-files` (src, scripts, tests, tests/helpers, tests/manual, docs) | In sync (includes `tests/helpers/viewFixture.js` and `csp.js`, D-24) |
+| Known limitations list: manual checks not run, CR-5 and CR-7 to CR-11 open, D-1 engines drift, invalid `PORT` silent fallback, no `CHANGELOG.md` yet | Sections 5, 7.3 and 8 of this file | In sync |
+| 263 tests, 263 pass; `npm audit` 0 vulnerabilities | `npm test` re-run here; `npm audit` result from docs/verification-report.md (not re-run in this sync) | In sync |
+
+### 9.3 Conflicts and remaining drift by owner
+| Item | Documents | Owner |
+|------|-----------|-------|
+| `.env.example` rule conflict (semantic, not resolved here). `.claude/rules/security.md` says "Provide `.env.example` with placeholders" and `.claude/agents/docs-sync.md` says to keep `.env.example` in sync with the environment variables the code reads. Code reads one optional variable, `PORT` (`scripts/serve.js`). docs/architecture.md (section 10) and docs/impl-plan.md (line 9) decided that no `.env.example` is created: "the app reads no environment variables (`PORT` for the dev server is optional and documented in README)". Neither the app nor `npm start` loads a `.env` file, so an example file would not configure anything | `.claude/rules/security.md`, `.claude/agents/docs-sync.md`, docs/architecture.md section 10, docs/impl-plan.md | Human or orchestrator decision. Not created: the plan's decision is followed. If created, it needs only `PORT=8080` with a comment that it is optional |
+| D-1, D-2: `engines` range (architecture says `>=20`; impl-plan T-01 text may say `>=20`) | docs/architecture.md, docs/impl-plan.md, docs/design-review.md DR-30 | architect; implementer or planner |
+| D-17 and F-8: invalid `PORT` fallback not stated in architecture (README now documents it) | docs/architecture.md section 4 | architect |
+| D-23: a11y test title may still say "pending for human confirmation" | `tests/view.a11y.test.js` | implementer (optional) |
+| D-27: T-15 done-when lists four scenarios that now live in `tests/integration.test.js` | docs/impl-plan.md T-15 | implementer or planner |
+| D-28: startup-error behaviour of `serve.js` and the keyCode 229 Enter guard not in architecture or T-13 and T-16 text | docs/architecture.md, docs/impl-plan.md | architect; implementer or planner |
+| F-4: round 2 fixes described as "uncommitted" | docs/code-review.md (scope line, round 2 intro, line-number note, revision history row 2) | code-reviewer |
+| DR-31: status still Open in the design review | docs/design-review.md | design-reviewer |
+| DR-32: (a) FR-17 whitespace-only scenario, (b) `messages.js` Outputs cell | docs/requirements.md, docs/architecture.md | requirements-analyst; architect |
+| F-5: document statuses are `Draft` or `In review` | all pipeline documents | orchestrator |
+| F-3: `CHANGELOG.md` missing; CR-5 and CR-7 to CR-11 to be listed as known limitations | `CHANGELOG.md`, `docs/pr-description.md` | pr-creator |
+| Manual residual (section 8.2): accepted by the human at G7; every checklist result cell reads `Not Found` | `tests/manual/checklist.md` | human; list in the PR as a known limitation |
