@@ -1,6 +1,8 @@
 # Traceability Matrix
 
-Based on: docs/requirements.md (Version 5), docs/architecture.md (Version 4), docs/design-review.md (Version 3, Rounds 1-3), docs/impl-plan.md (Version 1)   Version: 11   Status: Draft
+Based on: docs/requirements.md (Version 5), docs/architecture.md (Version 4), docs/design-review.md (Version 3, Rounds 1-3), docs/impl-plan.md (Version 1), docs/code-review.md (Version 1, attempt 1)   Version: 12   Status: Draft
+
+Stage 6 (code review, 2026-12-14): verdict Approve with notes; 0 Blocker, 0 Major, 5 Minor (CR-1 to CR-5), 6 Suggestion (CR-6 to CR-11), all Open. The reviewer re-ran `npm test` (259 pass, 0 fail) and `npm audit` (0 vulnerabilities). Section 7 maps each finding to the requirements and components it touches. D-21 is corrected (section 5) and D-22 is answered (section 5).
 
 Plan tasks come from docs/impl-plan.md (Version 1, section 7 and the task table, T-01 to T-23). Stage 5 groups P0 to P4 (T-01 to T-23) are all Done. Final run on 2026-12-14 (orchestrator): `npm test` 259 pass, 0 fail, 0 skipped; `npm audit` found 0 vulnerabilities (exit 0). Package state: `jsdom` 31.2.0 exact pin is the only devDependency, no `dependencies`, `engines.node` `^22.22.2 || ^24.15.0 || >=26.0.0`. Status values: `Implemented (automated)` means code exists and automated tests cover the requirement. `Implemented (automated); manual: not run` means automated tests cover what can run under Node and jsdom, and the browser checks in `tests/manual/checklist.md` have no results (every result cell reads `Not Found`); this is not a pass. `Manual only for the criterion; manual: not run` means no automated test can assert the criterion. Later groups extend the Code and Test columns. Architecture component names come from docs/architecture.md section 12 (source paths are in section 10). A cell reads `Not Found` when the downstream artifact does not exist. The Design findings column lists the design-review findings (`DR-n`, docs/design-review.md) that changed or constrain that row; DR-1 to DR-31 are Resolved (DR-1 to DR-30 folded into architecture v4, architecture section 13; DR-31 fixed by requirements v5). DR-32 is Low and open upstream (section 3); T-22 aligned the test names and checklist wording.
 
@@ -108,8 +110,8 @@ Plan tasks come from docs/impl-plan.md (Version 1, section 7 and the task table,
 | D-18 | docs/architecture.md section 4 and DR-24: reject a decoded path containing a backslash, NUL, colon, `..`, or a drive or absolute form; `/` maps to `index.html`; query handling not stated | `serve.js` strips query and fragment before decoding; rejects `\\`, NUL and any `:` with 404; an empty segment (for example `//x` or a trailing `/` other than the root) or a `.` segment gives 404; a read failure gives 404 | architect (record query stripping and the empty or `.` segment rule) |
 | D-19 | docs/architecture.md section 5 failure flows: error responses carry no paths; no body format stated | Error bodies are `text/plain` status text (`Bad Request`, `Not Found`, `Method Not Allowed`, `Internal Server Error`) with `nosniff`; 405 adds `Allow: GET, HEAD`; the server starts only when the file is run directly (`createStaticServer` and `resolveRequestPath` are exported) | architect (record the body format and the run-directly rule); no requirement is affected |
 | D-20 | docs/architecture.md section 4 (`perf.html`): has no inline script and loads `perf.js` as a module; not part of the app | `tests/manual/perf.html` repeats the app form and region markup, carries a CSP meta and links `../../styles.css`; `perf.js` wires the Run button only when `window` exists. The CSP string is not stated for this page | architect (record that the page mirrors the app markup and CSP) |
-| D-21 | docs/impl-plan.md T-18 and docs/architecture.md section 9: E5 and failure scenarios | `tests/integration.test.js` asserts for E5 no announcement at load and no writes; it does not assert that in-memory successes under E5 produce no announcement. A failed edit save shows E3 in `#edit-error` | implementer (add the in-memory success assertion or the plan owner accepts the narrower check) |
-| D-22 | docs/impl-plan.md T-17: secret scan | `tests/security.test.js` scans all repository files outside `node_modules` and `.git` for secret-like assignments of 16 or more characters; it found nothing. The pattern is narrow (quoted values after `api_key`, `secret`, `token`, `password`); it does not detect other secret shapes | code-reviewer (judge whether the pattern is enough) |
+| D-21 | docs/architecture.md section 5 (add flow with storage unavailable): `ok true, commit nextTasks (E5 stays), SM1`; docs/requirements.md FR-15: a successful action announces. docs/impl-plan.md T-18 covers E5 and failure scenarios | Code is correct: in memory mode `persist` skips `save`, commits `state.tasks`, and `finishSuccess` sets the SM announcement (`src/controller/todoController.js:49-61`, `:104`), so an in-memory success announces. The tests do not pin it: `tests/integration.test.js:87-99` asserts E5 shown, no announcement at load (`status` empty) and no writes, and `tests/todoController.test.js:222-234` asserts E5 stays and no `save` call; neither asserts that an in-memory add announces SM1. An earlier version of this item proposed asserting "no announcement" for in-memory successes; that was wrong (it would contradict FR-15 and architecture section 5). Corrected after code review CR-2. A failed edit save shows E3 in `#edit-error` | implementer (add one assertion in each of the two E5 tests: an in-memory add yields SM1 and E5 stays; CR-2). No change to code, architecture or requirements |
+| D-22 | docs/impl-plan.md T-17: secret scan | `tests/security.test.js` scans all repository files outside `node_modules` and `.git` for secret-like assignments of 16 or more characters; it found nothing. The pattern is narrow (quoted values after `api_key`, `secret`, `token`, `password`); it does not detect other secret shapes | Answered by code-reviewer (CR-11 part b, docs/code-review.md): adequate for this app, which holds no secrets, and the write-time secret-scan hook also runs. Optional extra patterns: unquoted `KEY=value` lines, JWT-shaped strings, and `scheme://user:password@host` strings; keep `.env` excluded from the scan. Related gap (CR-11 part a): the banned-token and network scans cover `src/` only, not `tests/manual/perf.js` or `scripts/serve.js`. Optional, no Blocker or Major. Closed as a question; follow-up is CR-11 (implementer, optional) |
 | D-23 | docs/architecture.md section 9 (NFR-6 row): accessible names and "state is announced" are checked by screen reader | `tests/view.a11y.test.js` pins the implementer-chosen accessible names (D-12). Human-confirmed acceptable 2026-12-14. The test title may still say "pending for human confirmation" | implementer (optional wording tidy); architect (record the names, see D-12) |
 | D-24 | docs/architecture.md section 10 tree lists `tests/` files without `helpers/viewFixture.js` | `tests/helpers/viewFixture.js` exists and is used by view tests | architect (list it at the next revision); additive |
 | D-25 | Not applicable | Checked and in sync: `scripts/serve.js` binds `127.0.0.1` only; GET and HEAD only (405 otherwise); case-sensitive allow-list `index.html`, `styles.css`, `src/`, `tests/manual/`; fixed MIME map for `.html`, `.css`, `.js` (other extensions 404); `X-Content-Type-Options: nosniff` on every response; no directory listing; malformed percent-encoding 400; `..`, backslash (also `%5c`), NUL, colon rejected; final path checked inside the project root; `/` maps to `index.html`; stdlib only; `package.json` `start` is `node scripts/serve.js`. `tests/manual/checklist.md` has all five architecture section 9 manual rows (NFR-5, NFR-6, NFR-7, FR-17, FR-9 and NFR-9) with matching pass criteria, plus smoke steps 6.1 to 6.17 for FR-1 to FR-17; every result cell is `Not Found` | none |
@@ -133,8 +135,84 @@ Rows with a manual criterion that has no result (every result cell in `tests/man
 | architect | D-1, D-4, D-5, D-6, D-7, D-9, D-10, D-11, D-12 (record names), D-13, D-14, D-15, D-17, D-18, D-19, D-20, D-24, DR-32(b) | One architecture revision: set `engines` to `^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0`; add `getSnapshot()`, the announcement reset rule, no-op results, error-clearing rules, the `createView` return value and `defer` default, focus failure rules, accessible names and the `edit-error` id, the `hidden` mechanism, the `start(env)` shape, serve.js `PORT` fallback, query stripping and body format, the `perf.html` mirror, `viewFixture.js` and the extra test files in the tree; `messages.js` Outputs cell to mention `tooLongMessage` |
 | requirements-analyst | DR-32(a) | Add a whitespace-only scenario to FR-17 and say 'empty after trimming' instead of 'empty submit' |
 | design-reviewer | DR-31 | Update `docs/design-review.md` status to Resolved (fixed by requirements v5) |
-| implementer | D-2, D-21, D-23 (optional) | Record the final engines range in plan T-01 text; add the E5 in-memory-success no-announcement assertion to `tests/integration.test.js` or get the narrower check accepted; optionally drop 'pending for human confirmation' from the a11y test title |
-| code-reviewer | D-22 | Judge whether the secret-scan pattern is sufficient |
+| implementer | D-2, D-21, D-23 (optional), CR-1, CR-2, CR-3, CR-4, CR-6 to CR-9 and CR-11 (Suggestions optional) | Record the final engines range in plan T-01 text. D-21 and CR-2: add the in-memory add yields SM1 and E5 stays assertion to `tests/todoController.test.js` (E5 test) and `tests/integration.test.js` (E5 test); do not assert "no announcement". Optionally drop 'pending for human confirmation' from the a11y test title. CR-1: `error` listener in `scripts/serve.js` with a one-line message and `process.exitCode = 1`. CR-3: stub the Node globals or rename the NFR-2 spy test. CR-4: share `withFixture` and the CSP constant, keep one copy of each storage scenario. Suggestions: CR-6 (`keyCode === 229` guard plus an IME checklist step), CR-8 (rename `document` in `rebuildTasks`), CR-9 (reuse `cancelEdit`), CR-11 (scan `tests/manual/perf.js` and `scripts/serve.js`) |
+| human (project owner) | CR-5 | `model: sonnet` in `.claude/agents/implementer.md` is pipeline configuration outside T-01 to T-23. Already chosen by the human; record it in the PR description and keep it out of the feature commit message |
+| architect or skill owner | CR-7 (no action), CR-10 | CR-10: architecture section 10 uses camelCase file names while the `js-implementation` skill and `.claude/rules/code.md` default to kebab-case; align one of them at the next revision. No code change |
+| code-reviewer | none | D-22 answered (see section 5 and CR-11) |
 
 ### 6.4 README must contain (final-scope, Stage 8)
+Current state (stage 6 check): `README.md` still describes the SDLC starter (its headings are the starter's "Getting started", "Layout", "Pipeline" and "Differences from the Copilot version") and does not mention `npm start`, `PORT`, `npm test` or the jsdom pin. The rewrite is a final-scope task. If CR-1 is fixed, the README `PORT` text should also say what happens when the port is taken.
+
 Purpose; `npm install` (jsdom 31.2.0 pin and reason: dev-only test DOM); `npm start` (serves on 127.0.0.1, port 8080 by default); optional `PORT` env var (name only; an invalid value falls back to 8080); `npm test`; Node versions from `engines`; no `.env.example` (the app reads no secrets); project structure matching architecture section 10 plus `tests/helpers/viewFixture.js`; manual checklist `tests/manual/checklist.md` and `tests/manual/perf.html` (results not run); link to `docs/`. `.gitignore` already lists `.env` and `/node_modules/`. CHANGELOG belongs to `pr-creator`.
+
+## 7. Code review (stage 6, docs/code-review.md Version 1)
+Verdict: Approve with notes. The reviewer's FR/NFR trace verdicts agree with section 2 of this file. Review findings are all Open; none changes a requirement or a design decision.
+
+### 7.1 Findings by requirement
+| Requirement | Code-review verdict (docs/code-review.md trace table) | CR findings that apply | Plan task(s) concerned |
+|-------------|-------------------------------------------------------|------------------------|------------------------|
+| FR-1 | Covered | None | None, no finding to place |
+| FR-2 | Covered | None | None, no finding to place |
+| FR-3 | Covered | None | None, no finding to place |
+| FR-4 | Covered | None | None, no finding to place |
+| FR-5 | Covered | None | None, no finding to place |
+| FR-6 | Covered | None | None, no finding to place |
+| FR-7 | Covered | None | None, no finding to place |
+| FR-8 | Covered | None | None, no finding to place |
+| FR-9 | Covered (automated); manual: not run | None | None, no finding to place |
+| FR-10 | Covered | CR-6 (Suggestion, Safari IME Enter also saves an edit; add `keyCode === 229` guard and a checklist step), CR-9 (Suggestion, `closeEditUnchanged` repeats `cancelEdit`) | T-10, T-13, T-20 |
+| FR-11 | Covered | None | None, no finding to place |
+| FR-12 | Covered | None | None, no finding to place |
+| FR-13 | Covered (memory-mode announcement not pinned) | CR-2 (Minor, pin that an in-memory success announces SM1 and E5 stays; corrects D-21), CR-4 (Minor, duplicated E5 and storage scenarios across `tests/main.test.js` and `tests/integration.test.js`) | T-09, T-15, T-18 |
+| FR-14 | Covered | CR-4 (Minor, duplicated E4 and reload scenarios in two test files) | T-18 |
+| FR-15 | Covered (automated); screen reader step: not run | CR-2 (Minor, in-memory success announces SM1 per architecture section 5 and FR-15; the test gap is in T-10 and T-18 coverage) | T-10, T-18 |
+| FR-16 | Covered; manual step 6.16: not run | CR-1 (Minor, no `error` listener in `scripts/serve.js`: a taken port prints a raw Node stack trace) | T-16 |
+| FR-17 | Covered; manual double click: not run | None | None, no finding to place |
+| NFR-1 | Covered | None | None, no finding to place |
+| NFR-2 | Covered by static checks; runtime spy is ineffective | CR-3 (Minor, `tests/main.test.js:118-141` spies on `dom.window.fetch`, so it can never record a call; the grep in `tests/security.test.js` is the real protection), CR-11 (Suggestion, banned-token scans cover `src/` only) | T-15, T-17 |
+| NFR-3 | Covered | None | None, no finding to place |
+| NFR-4 | Covered | None | None, no finding to place |
+| NFR-5 | Manual only; not run | None | None, no finding to place |
+| NFR-6 | Covered (automated); axe, contrast, screen reader: not run | None | None, no finding to place |
+| NFR-7 | Covered (automated); keyboard run: not run | CR-6 (Suggestion, add an IME step to `tests/manual/checklist.md` section 3) | T-20 |
+| NFR-8 | Covered | None | None, no finding to place |
+| NFR-9 | Manual only; not run | CR-6 (Suggestion, Safari IME behaviour is unverified; Safari is in NFR-9) | T-15, T-20 |
+| NFR-10 | Covered | CR-1 (Minor, dev server port error message; `scripts/serve.js`), CR-11 (Suggestion, assert `serve.js` does not import `node:child_process`) | T-16, T-17 |
+| NFR-11 | Covered | CR-4 (Minor, `withFixture` copied three times, CSP string duplicated, overlapping harnesses `withApp` and `runApp`) | T-02, T-18 |
+| NFR-12 | Covered | CR-8 (Suggestion, `rebuildTasks(document)` shadows the DOM global name), CR-11 (Suggestion, optional extra secret-scan patterns; answers D-22) | T-07, T-17 |
+
+### 7.2 Findings without a requirement
+| ID | Severity | Concerns | Why no FR or NFR | Owner of follow-up |
+|----|----------|----------|------------------|--------------------|
+| CR-5 | Minor | `.claude/agents/implementer.md` line 5 (`model: sonnet`), outside T-01 to T-23 | Pipeline configuration, not application behaviour; the human already chose it | human: note in the PR description |
+| CR-7 | Suggestion | `src/ui/view.js` (`createView`, about 220 lines; optional `src/ui/focus.js` split) | Maintainability only; architecture section 4 names a single `view.js` | none for this release |
+| CR-10 | Suggestion | camelCase file names (architecture section 10) against the `js-implementation` skill default (kebab-case) | Documentation conflict between architecture and skill, not a code defect | architect or skill owner, next revision |
+
+### 7.3 Finding status
+| ID | Severity | Status | Fixed in code or tests | Appears in PR Known Limitations |
+|----|----------|--------|------------------------|---------------------------------|
+| CR-1 | Minor | Open | No | Pending (pr-creator, if left open) |
+| CR-2 | Minor | Open | No | Pending (pr-creator, if left open) |
+| CR-3 | Minor | Open | No | Pending (pr-creator, if left open) |
+| CR-4 | Minor | Open | No | Pending (pr-creator, if left open) |
+| CR-5 | Minor | Open | No | Pending (pr-creator, if left open) |
+| CR-6 | Suggestion | Open | No | Pending (pr-creator, if left open) |
+| CR-7 | Suggestion | Open | No | Pending (pr-creator, if left open) |
+| CR-8 | Suggestion | Open | No | Pending (pr-creator, if left open) |
+| CR-9 | Suggestion | Open | No | Pending (pr-creator, if left open) |
+| CR-10 | Suggestion | Open | No | Pending (pr-creator, if left open) |
+| CR-11 | Suggestion | Open | No | Pending (pr-creator, if left open) |
+
+### 7.4 Spot-check of docs/code-review.md (docs-sync, 2026-12-14)
+| Check | Result |
+|-------|--------|
+| Metadata line and severity counts (0 Blocker, 0 Major, 5 Minor, 6 Suggestion) equal the findings table | In sync |
+| Diff size (45 files, 5,113 insertions) equals `git diff --shortstat main...HEAD` | In sync |
+| CR-1: `scripts/serve.js` lines 122-127 call `listen` with no `error` listener | In sync |
+| CR-2: `todoController.js` `persist` (lines 49-61) commits in memory mode; `add` ends in `finishSuccess(MESSAGES.SM1)` (line 104); architecture section 5 sequence reads `commit nextTasks (E5 stays), SM1` | In sync; D-21 corrected |
+| CR-3: `tests/main.test.js` lines 118-141 replace `dom.window.fetch` and `dom.window.XMLHttpRequest` | In sync |
+| CR-5: `.claude/agents/implementer.md` line 5 reads `model: sonnet`; `git diff main...HEAD` shows one inserted line in that file | In sync |
+| CR-6: `src/ui/view.js` line 210 tests `event.key === 'Enter' && !event.isComposing` | In sync |
+| CR-8 and CR-9: `rebuildTasks(document)` at `src/storage/taskStore.js` line 23; `closeEditUnchanged` at `src/controller/todoController.js` lines 147-150 with one caller at line 165 | In sync |
+| Test count 259 and `npm audit` 0 vulnerabilities equal the orchestrator run recorded above | In sync |
+| `Based on` line cites `docs/traceability.md` (v11); this file is now v12 | Informational: the review was written against v11. Not a conflict |
