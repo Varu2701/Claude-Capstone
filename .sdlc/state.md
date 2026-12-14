@@ -1,7 +1,7 @@
 # SDLC State
 Story: Develop a Simple To-Do Application (Jira EPMCDMETST-77147)
 Slug: simple-todo-app   Branch: feature/simple-todo-app
-Current stage: 7 Verify   Status: IN_PROGRESS
+Current stage: 8 Pull request (Phase A, draft)   Status: IN_PROGRESS
 
 ## Stages
 | Stage | Status | Approved at | Commit |
@@ -17,6 +17,8 @@ Current stage: 7 Verify   Status: IN_PROGRESS
 | 5 Implementation P3 (T-16..T-21) | APPROVED | 2026-12-14 | see git log |
 | 5 Implementation P4 (T-22..T-23) | APPROVED | 2026-12-14 | see git log |
 | 6 Code review | APPROVED | 2026-12-14 | see git log |
+| 7 Verify | APPROVED (human accepted manual residual) | 2026-12-14 | see git log |
+| 8 Pull request | IN_PROGRESS (Phase A) | - | - |
 
 ## Retry counters
 | Stage unit | Attempts used (max 2) | Status | Last failure reason |
@@ -32,6 +34,7 @@ Current stage: 7 Verify   Status: IN_PROGRESS
 | 5 P3 (T-16..T-21) | 1 | SUCCEEDED | - |
 | 5 P4 (T-22..T-23) | 1 | SUCCEEDED | - |
 | 6 Code review | 1 | SUCCEEDED | - |
+| 7 Verify | 1 | SUCCEEDED (verdict BLOCKED, human decision) | manual browser steps cannot be run by an agent |
 
 ## Decisions (human answers)
 - [1] Q1-3 platform/persistence/users -> Browser SPA + localStorage, single user, no auth
@@ -66,3 +69,5 @@ Current stage: 7 Verify   Status: IN_PROGRESS
 - [5-P4] stage-scope: traceability v11; npm audit 0 vulnerabilities (orchestrator-verified 2026-12-14); upstream drift consolidated by owner (architect revision D-1,4-7,9-15,17-20,24,DR-32b; requirements DR-32a; design-reviewer DR-31)
 - [6] G6 approved (2026-12-14): human chose to fix CR-1, CR-2, CR-3, CR-4, CR-6 (guard + IME checklist step) before Stage 7; CR-5 (implementer model: sonnet, human decision) to be recorded in PR description; CR-7..CR-11 accepted as Open suggestions (PR Known Limitations)
 - [6] remediation round 1 + re-review round 2: CR-1,2,3,4,6 Fixed (258 tests, npm audit 0); traceability v13; new drift D-27 (impl-plan T-15 wording, implementer/planner) and D-28 (architecture lacks describeServerError and keyCode 229 guard, architect); README rewrite pending final-scope
+- [7] stage-scope: traceability v14 (section 8 Verification); 263 tests pass; verdict BLOCKED (automated PASS); F-1 README rewrite (final-scope), F-3 CHANGELOG (pr-creator), F-5 doc statuses Draft (orchestrator after gates), F-6 D-1/D-23, F-7 .error:empty (optional), F-8 PORT fallback; code-review.md wording "uncommitted" stale (code-reviewer)
+- [7] G7 approved by human (2026-12-14) with verdict BLOCKED (automated PASS): manual browser steps NFR-5/6/7/9, FR-9/15/16/17, IME 3.7 NOT run; accepted as residual and must be listed in PR Known Limitations; checklist results stay Not Found
